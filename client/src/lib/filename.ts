@@ -24,7 +24,7 @@ export function cleanFileName(input: string): string {
     .replace(/\.pdf$/i, "")
     .replace(/^\.+/, "")
     .trim();
-  name = name.slice(0, MAX_LENGTH).trim();
+  name = Array.from(name).slice(0, MAX_LENGTH).join("").trim();
   if (name === "") name = FALLBACK;
   return `${name}.pdf`;
 }

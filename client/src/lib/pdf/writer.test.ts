@@ -4,7 +4,7 @@ import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { layoutPage } from "./layout";
 import { DEFAULT_PDF_SETTINGS } from "./options";
-import { TINY_JPEG } from "./tinyJpeg";
+import { TINY_JPEG } from "./__fixtures__/tinyJpeg";
 import { createWriter } from "./writer";
 
 const SRC = resolve(__dirname, "..", "..");

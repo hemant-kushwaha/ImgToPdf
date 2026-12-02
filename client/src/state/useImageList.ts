@@ -23,14 +23,17 @@ export function useImageList(): {
     imagesRef.current = state.images;
   }, [state.images]);
 
-  useEffect(
-    () => () => {
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       for (const image of imagesRef.current) {
         URL.revokeObjectURL(image.thumbUrl);
       }
-    },
-    [],
-  );
+    };
+  }, []);
 
   const addFiles = useCallback(
     async (files: File[]) => {
@@ -64,6 +67,10 @@ export function useImageList(): {
             });
           } else {
             const image = await prepareImage(file);
+            if (!mountedRef.current) {
+              URL.revokeObjectURL(image.thumbUrl);
+              return;
+            }
             if (imagesRef.current.length >= MAX_IMAGES) {
               URL.revokeObjectURL(image.thumbUrl);
               refused += 1;
