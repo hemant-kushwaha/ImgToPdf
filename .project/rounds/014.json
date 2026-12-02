@@ -1,0 +1,30 @@
+{
+  "title": "Questions before planning M6: Release check on real phones",
+  "stage": "build",
+  "questions": [
+    {
+      "id": "devices",
+      "topic": "Test devices",
+      "type": "text",
+      "text": "Which iPhone and which low-end Android phone (model and RAM) will you test on?",
+      "why": "The release protocol records the model, OS, browser version and RAM for every result, and the pass rules depend on how little memory the weakest phone has.",
+      "required": true
+    },
+    {
+      "id": "run-tests",
+      "topic": "Who runs the tests",
+      "type": "text",
+      "text": "Will you run the device tests yourself and send back the results (PDF size, build time, pass or fail for each row)? If not, who will?",
+      "why": "No agent can run a real phone. M6 can only be finished with measured results; the builder writes the test protocol and then tunes the limits from what you report.",
+      "required": true
+    },
+    {
+      "id": "test-url",
+      "topic": "Where to test",
+      "type": "text",
+      "text": "Is the live *.pages.dev site deployed yet? If not, is a Cloudflare preview URL fine, or should the tests wait until it is live?",
+      "why": "The release test must run on the real https site. Plain http over a local network works for trying things out, but it does not count for the release check.",
+      "required": true
+    }
+  ]
+}

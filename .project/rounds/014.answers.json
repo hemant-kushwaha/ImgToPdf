@@ -1,0 +1,16 @@
+{
+  "round": "014",
+  "submittedAt": "2026-12-02T14:27:38.006Z",
+  "answers": {
+    "devices": {
+      "value": "you decide"
+    },
+    "run-tests": {
+      "value": "you will. I will do testing at the end manual"
+    },
+    "test-url": {
+      "value": "nothing is deployed . after completeion i will deploy"
+    }
+  },
+  "notes": "Prioritize performance and stability on low-memory devices. Do not mark M6 complete until real-device test results are provided and all release criteria pass."
+}
