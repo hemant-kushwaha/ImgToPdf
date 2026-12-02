@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M1: Add images and see previews",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M1 Add images and see previews. CONTRACT: none, there is no HTTP API (static site). Module contracts: lib/image/detect.ts detects JPEG, PNG, WEBP or HEIC from the first bytes of a file; lib/image/prepare.ts shrinks each photo once (long side 2400 px, white background, EXIF rotation applied) and makes a 320 px thumbnail; state/images.ts is a pure reducer with MAX_IMAGES = 50; state/useImageList.ts is the hook that adds files one at a time. STEPS: 1) add the new UI strings to text/en.ts; 2-3) detect.ts and its tests; 4-5) prepare.ts (fitWithin is tested, canvas work is checked by hand because jsdom cannot run it); 6-7) the image list reducer and its tests; 8) the useImageList hook; 9) AddImages with an Add images button and a Take photo button (camera) plus the privacy line; 10) AddStatus with 'Adding n of m' and clear messages for HEIC, unsupported and failed files and for the 50 limit; 11) ImageGrid with numbered thumbnails and a Remove button on each; 12-13) ImageWorkspace and its component tests; 14-15) the home page shows the workspace under the title, with a page test. Files past the 50 limit are refused before decoding to save phone memory; a file that cannot be decoded gets a message and the rest still load. DEPENDENCIES: none added. TESTS: detect (every format and the unknown cases), fitWithin (landscape, portrait, square, no upscale, minimum 1 px), the reducer (order, remove, 50 limit, messages), and component tests for adding, one-at-a-time progress, HEIC and unsupported messages, a failed file, remove with renumbering, the 50 limit and the input attributes. RISKS: EXIF rotation, white background behind transparent PNGs and camera capture on iPhone and Android cannot be tested in jsdom; they are checked by hand in npm run dev now and on real phones in M6. Thumbnails use a plain img tag with one eslint-disable, because the source is a blob URL."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is written until you choose Go.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M1-add-images-previews stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}
