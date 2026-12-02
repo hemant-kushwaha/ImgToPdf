@@ -32,6 +32,33 @@ export const text = {
       cancelled: (n: number) => `Moving page ${n} was cancelled.`,
     },
   },
+  settings: {
+    heading: "PDF settings",
+    pageSize: {
+      legend: "Page size",
+      a4: "A4",
+      letter: "Letter",
+      fit: "Fit to image",
+    },
+    orientation: {
+      legend: "Orientation",
+      auto: "Auto",
+      portrait: "Portrait",
+      landscape: "Landscape",
+    },
+    margin: {
+      legend: "Margins",
+      none: "None",
+      small: "Small",
+      large: "Large",
+    },
+    quality: {
+      legend: "Quality",
+      high: "High",
+      medium: "Medium",
+      small: "Small",
+    },
+  },
   create: {
     fileNameLabel: "File name",
     createButton: "Create PDF",

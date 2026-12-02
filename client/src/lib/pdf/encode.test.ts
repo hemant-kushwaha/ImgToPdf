@@ -76,6 +76,46 @@ describe("encodePage", () => {
     );
   });
 
+  it("draws a 4000x3000 working copy at 2400x1800 and JPEG 0.85 for high", async () => {
+    stubBitmap(4000, 3000);
+    await encodePage(image(), "high");
+
+    expect(canvases[0].width).toBe(2400);
+    expect(canvases[0].height).toBe(1800);
+    expect(ctx.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      0,
+      0,
+      2400,
+      1800,
+    );
+    expect(toBlobSpy).toHaveBeenCalledWith(
+      expect.any(Function),
+      "image/jpeg",
+      0.85,
+    );
+  });
+
+  it("draws a 2400x1800 working copy at 1200x900 and JPEG 0.6 for small", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(), "small");
+
+    expect(canvases[0].width).toBe(1200);
+    expect(canvases[0].height).toBe(900);
+    expect(ctx.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      0,
+      0,
+      1200,
+      900,
+    );
+    expect(toBlobSpy).toHaveBeenCalledWith(
+      expect.any(Function),
+      "image/jpeg",
+      0.6,
+    );
+  });
+
   it("at rotation 0 neither translate nor rotate is called", async () => {
     stubBitmap(2400, 1800);
     await encodePage(image(0), "medium");

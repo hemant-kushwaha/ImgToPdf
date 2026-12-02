@@ -4,12 +4,16 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { cleanFileName } from "@/lib/filename";
 import type { PreparedImage } from "@/lib/image/prepare";
 import { buildPdf } from "@/lib/pdf/build";
-import { DEFAULT_PDF_SETTINGS } from "@/lib/pdf/options";
+import type { PdfSettings } from "@/lib/pdf/options";
 import { createReducer, initialCreateState, type CreateState } from "./create";
 
 export function useCreatePdf(): {
   state: CreateState;
-  create: (images: PreparedImage[], fileName: string) => Promise<void>;
+  create: (
+    images: PreparedImage[],
+    fileName: string,
+    settings: PdfSettings,
+  ) => Promise<void>;
   clear: () => void;
 } {
   const [state, dispatch] = useReducer(createReducer, initialCreateState);
@@ -35,7 +39,11 @@ export function useCreatePdf(): {
   }, [revokeCurrent]);
 
   const create = useCallback(
-    async (images: PreparedImage[], fileName: string) => {
+    async (
+      images: PreparedImage[],
+      fileName: string,
+      settings: PdfSettings,
+    ) => {
       if (buildingRef.current) return;
       buildingRef.current = true;
       revokeCurrent();
@@ -47,7 +55,7 @@ export function useCreatePdf(): {
       try {
         const blob = await buildPdf(
           images,
-          DEFAULT_PDF_SETTINGS,
+          settings,
           (page, total) => {
             if (isCurrent()) dispatch({ type: "progressed", page, total });
           },

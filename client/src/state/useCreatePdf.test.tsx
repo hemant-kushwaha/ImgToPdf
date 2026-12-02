@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PreparedImage } from "@/lib/image/prepare";
 import { BuildCancelledError, buildPdf } from "@/lib/pdf/build";
+import { DEFAULT_PDF_SETTINGS, type PdfSettings } from "@/lib/pdf/options";
 import { useCreatePdf } from "./useCreatePdf";
 
 vi.mock("@/lib/pdf/build", async (importOriginal) => ({
@@ -58,7 +59,7 @@ describe("useCreatePdf cancellation", () => {
 
     let created: Promise<void> = Promise.resolve();
     act(() => {
-      created = result.current.create(IMAGES, "doc");
+      created = result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
     });
     await waitFor(() => expect(builds).toHaveLength(1));
     expect(builds[0].isCurrent()).toBe(true);
@@ -81,7 +82,7 @@ describe("useCreatePdf cancellation", () => {
 
     let created: Promise<void> = Promise.resolve();
     act(() => {
-      created = result.current.create(IMAGES, "doc");
+      created = result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
     });
     await waitFor(() => expect(builds).toHaveLength(1));
     expect(builds[0].isCurrent()).toBe(true);
@@ -103,7 +104,7 @@ describe("useCreatePdf cancellation", () => {
 
     let created: Promise<void> = Promise.resolve();
     act(() => {
-      created = result.current.create(IMAGES, "doc");
+      created = result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
     });
     await waitFor(() => expect(builds).toHaveLength(1));
 
@@ -115,5 +116,23 @@ describe("useCreatePdf cancellation", () => {
 
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(result.current.state.status).toBe("idle");
+  });
+
+  it("passes the settings given to create to buildPdf unchanged", async () => {
+    const chosen: PdfSettings = {
+      pageSize: "letter",
+      orientation: "landscape",
+      margin: "large",
+      quality: "high",
+    };
+    mockBuild.mockResolvedValue(new Blob(["pdf"]));
+    const { result } = renderHook(() => useCreatePdf());
+
+    await act(async () => {
+      await result.current.create(IMAGES, "doc", chosen);
+    });
+
+    expect(mockBuild).toHaveBeenCalledTimes(1);
+    expect(mockBuild.mock.calls[0][1]).toBe(chosen);
   });
 });

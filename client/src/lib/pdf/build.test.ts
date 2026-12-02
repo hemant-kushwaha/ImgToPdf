@@ -164,6 +164,61 @@ describe("buildPdf", () => {
     expect(deps.release).toHaveBeenCalledTimes(1);
   });
 
+  it("makes every page 792x612 for Letter, Landscape and a small margin", async () => {
+    const blob = await buildPdf(
+      IMAGES,
+      {
+        ...DEFAULT_PDF_SETTINGS,
+        pageSize: "letter",
+        orientation: "landscape",
+        margin: "small",
+      },
+      () => {},
+      makeDeps(),
+    );
+
+    const doc = await PDFDocument.load(await blob.arrayBuffer());
+    expect(doc.getPageCount()).toBe(3);
+    for (const page of doc.getPages()) {
+      const { width, height } = page.getSize();
+      expect(width).toBeCloseTo(792, 2);
+      expect(height).toBeCloseTo(612, 2);
+    }
+  });
+
+  it("gives a different page size per image shape for Fit to image", async () => {
+    const blob = await buildPdf(
+      IMAGES,
+      { ...DEFAULT_PDF_SETTINGS, pageSize: "fit" },
+      () => {},
+      makeDeps(),
+    );
+
+    const doc = await PDFDocument.load(await blob.arrayBuffer());
+    const sizes = doc.getPages().map((page) => page.getSize());
+    expect(sizes[0].width).toBeCloseTo(631.4175, 2);
+    expect(sizes[0].height).toBeCloseTo(841.89, 2);
+    expect(sizes[1].width).toBeCloseTo(841.89, 2);
+    expect(sizes[1].height).toBeCloseTo(631.4175, 2);
+    expect(sizes[2].width).toBeCloseTo(sizes[0].width, 2);
+  });
+
+  it("passes the high and small quality to encode", async () => {
+    for (const quality of ["high", "small"] as const) {
+      const deps = makeDeps();
+      await buildPdf(
+        IMAGES,
+        { ...DEFAULT_PDF_SETTINGS, quality },
+        () => {},
+        deps,
+      );
+      expect(deps.encode).toHaveBeenCalledTimes(3);
+      for (const call of vi.mocked(deps.encode).mock.calls) {
+        expect(call[1]).toBe(quality);
+      }
+    }
+  });
+
   it("rejects on an empty list", async () => {
     await expect(
       buildPdf([], DEFAULT_PDF_SETTINGS, () => {}, makeDeps()),
