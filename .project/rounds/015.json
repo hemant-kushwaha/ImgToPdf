@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M6: Release check on real phones (part 1 of 2)",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M6 Release check on real phones. This run is part 1 of 2: preparation only. M6 cannot be completed in this run and stays open, because its finish line needs measured results from real phones and you said not to close it without them. CONTRACT: none, there is no HTTP API. No exported value changes: the quality presets (High 2400 px / 0.85, Medium 1600 px / 0.75, Small 1200 px / 0.6), the working size 2400 px, the thumbnail size 320 px and the 50-image limit all keep their current values until measured results exist. STEPS in this run: 1) a new test file that pins the quality presets (one per quality, never above the working size, strictly decreasing, default Medium); 2) tests in prepare.test.ts that lock in the existing memory handling (bitmap closed, both canvases set to 0x0, working copy size and quality, and every failure path); 3) a build test that runs 50 images through the real pdf-lib writer, one page in flight; 4) docs/product/RELEASE.md with the protocol, the pass rules and empty results tables marked NOT YET RUN: Device A is a recent iPhone (iPhone 12 or newer) on Safari, Device B is a low-end Android phone with 2 to 3 GB of RAM on Chrome, with blank fields for the real model, OS, browser, RAM, URL, commit and date; ten checks per device (50 photos from the gallery, a 50-page PDF at High, Medium and Small in fresh tabs, the three back to back in one tab, a sideways photo comes out upright, a transparent PNG on white, a HEIC shows its message, reorder and rotate show in the PDF, Take photo works), each PDF opened in the phone's own viewer; pass rules: no crash or reload, every page present and in order, text readable at 100% zoom, and at most 10 MB at Small, 20 MB at Medium and 40 MB at High for 50 pages, with a Medium build over 90 s on the low-end phone flagged for you but not an automatic fail; the failure ladder from D-050 (lower the working size 2400 to 2000, then the High preset, then the image limit 40 then 30); and an owner checklist; 5) one line in README.md pointing to RELEASE.md. STEPS left PENDING for a later run, once you send results: fill in the measured rows, then only if needed lower the working size, tune the presets or lower the image limit, update the pinned test values, update PLAN.md and PRODUCT.md with the final values, and mark M6 done. DEPENDENCIES: none. TESTS: as listed in the steps above. RISKS: I chose the device classes, the file-size limits and the 90 second flag myself, because you said I could decide; you can change them in RELEASE.md. The memory review found no defect that justifies changing code without measurements. If a phone crashes, the first suspects are the full-resolution decode of a 12 to 24 megapixel photo when it is added, and pdf-lib using about three times the PDF's size when it saves; the fixes (resizing while decoding, a custom JPEG-only writer) would need a new decision. The known flaky ImageWorkspace test may make the check unreliable. WHAT YOU DO NEXT: deploy the site (README Deploy section), then run the ten checks on both phones and send the results."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is written until you choose Go. No packages are installed, and M6 stays open afterwards.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder writes the tests and RELEASE.md. M6 is not marked done.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M6-release-check-phones stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}
