@@ -18,3 +18,20 @@ How the kit works, which files it owns and how to remove it: [`.project/README.m
 - check: `npm run check`
 - dev: `npm run dev`
 - build: `npm run build` (static files in `client/out/`)
+
+## Deploy
+
+The site is static files, hosted on Cloudflare Pages with Git integration. The owner does these steps once:
+
+1. In Cloudflare, create a Pages project from the GitHub repository.
+2. Set these build settings:
+   - Root directory: the repo root (so `.node-version` is read).
+   - Build command: `npm ci --prefix client && npm run build`
+   - Output directory: `client/out`
+3. In Umami Cloud, create a website. Copy its website ID.
+4. In the Pages project, set the build environment variable `NEXT_PUBLIC_UMAMI_WEBSITE_ID` to that ID. Without it, no analytics script is loaded.
+5. Deploy. The security headers come from `client/public/_headers`.
+
+After the first deploy, open the site, then check the browser console and network tab for blocked requests (see Risks in `docs/product/PLAN.md`).
+
+Live URL: `[to be filled in after launch]`

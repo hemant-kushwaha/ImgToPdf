@@ -13,9 +13,17 @@ type Props = {
   busy: boolean;
   onCreate: (fileName: string) => void;
   onClear: () => void;
+  onDownloaded: () => void;
 };
 
-export function CreatePanel({ images, state, busy, onCreate, onClear }: Props) {
+export function CreatePanel({
+  images,
+  state,
+  busy,
+  onCreate,
+  onClear,
+  onDownloaded,
+}: Props) {
   const [name, setName] = useState(() => defaultFileName(new Date()));
   const building = state.status === "building";
 
@@ -60,6 +68,7 @@ export function CreatePanel({ images, state, busy, onCreate, onClear }: Props) {
           <a
             href={state.result.url}
             download={state.result.fileName}
+            onClick={onDownloaded}
             className="inline-flex min-h-12 items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-base font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
           >
             {text.create.download}

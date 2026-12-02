@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M5: Privacy, analytics and launch",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M5 Privacy, analytics and launch. CONTRACT: none, there is no HTTP API (static site). The only outgoing call is Umami's own script from https://cloud.umami.is/script.js, loaded only when NEXT_PUBLIC_UMAMI_WEBSITE_ID is set. It sends page views and one event, 'pdf_created', with no properties and no file data. STEPS: 1) lib/analytics.ts with the script address, a helper that builds the script props (nothing when no id is set) and trackPdfCreated(), which never throws; 2) the image list remembers whether the PDF was downloaded (a 'downloaded' flag that any add, remove, move or rotate resets) and shouldWarnBeforeLeave(); 3) useLeaveWarning, a 'leave this page?' prompt while there are images that were not downloaded; 4) markDownloaded in useImageList; 5) create calls trackPdfCreated once after a successful build, never on failure or a cancelled build; 6) privacy and footer text in en.ts; 7) the Download link tells the workspace it was clicked, without blocking the download; 8) ImageWorkspace turns the leave warning on; 9) an Analytics component using next/script; 10) a small footer with a Privacy link; 11) the layout shows the footer and Analytics; 12) a static /privacy page saying files stay on the device, only settings are saved in this browser, Umami counts visits and PDFs created with no cookies and no accounts; 13) client/public/_headers with a Content-Security-Policy that lets the page talk only to itself and Umami (plus inline styles, which Next.js and dnd-kit need), nosniff, a referrer policy and a permissions policy that leaves the camera allowed; 14) PLAN.md risks updated with the free-plan limits and the live address; 15) a Deploy section in README.md for Cloudflare Pages (build command npm ci --prefix client && npm run build, output directory client/out, env var NEXT_PUBLIC_UMAMI_WEBSITE_ID). DEPENDENCIES: none. TESTS: analytics helpers (no Umami loaded, track called once with exactly 'pdf_created', a throwing track, script props); the downloaded flag and shouldWarnBeforeLeave; useLeaveWarning adds and removes its listener; create tracks only on success; the leave prompt appears with images, not after Download, and again after rotating or removing; Analytics, Footer and the privacy page; and a test that reads _headers and checks connect-src is only 'self' plus the two Umami hosts, script-src allows the Umami address, and no source is '*'. RISKS: the two Umami hosts in the policy are an assumption, so after deploying check the browser console for blocked requests and trim _headers to match. iPhone Safari often ignores the leave prompt. Going live cannot be finished by the builder alone: you must create the Cloudflare Pages project from GitHub and an Umami Cloud website and set NEXT_PUBLIC_UMAMI_WEBSITE_ID in Pages. The builder has no web access, so step 14 will record the free-plan limits as unverified (roughly 100,000 Umami events a month and 500 Pages builds a month) for you to confirm on the current pricing pages before any upgrade is considered (D-060)."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is written until you choose Go. No packages are installed in this milestone, and nothing is deployed.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M5-privacy-analytics-launch stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}

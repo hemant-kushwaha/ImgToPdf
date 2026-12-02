@@ -69,6 +69,20 @@ export const text = {
     error: "The PDF could not be created.",
     errorHint: "Try Small quality or fewer images",
   },
+  footer: {
+    privacyLink: "Privacy",
+  },
+  privacy: {
+    title: "Privacy",
+    backLink: "Back to ImageToPDF",
+    filesStay:
+      "Your images and PDFs stay on your device. They are never uploaded, and nothing about them is sent to any server.",
+    settingsSaved:
+      "Only your PDF settings (page size, orientation, margins and quality) are saved, in this browser. Your images and file names are not saved.",
+    analytics:
+      "We use Umami Cloud to count visits and how many PDFs are created. It sets no cookies and receives no file data, no file names and no personal details.",
+    noAccounts: "There are no accounts and nothing to sign up for.",
+  },
   messages: {
     heic: (fileName: string) =>
       `${fileName} is a HEIC photo, which this app cannot read yet. Change your camera to save JPEG, or share it as JPEG, then add it again.`,

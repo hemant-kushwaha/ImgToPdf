@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { trackPdfCreated } from "@/lib/analytics";
 import { cleanFileName } from "@/lib/filename";
 import type { PreparedImage } from "@/lib/image/prepare";
 import { buildPdf } from "@/lib/pdf/build";
@@ -69,6 +70,7 @@ export function useCreatePdf(): {
           type: "succeeded",
           result: { blob, url, bytes: blob.size, fileName: cleaned },
         });
+        trackPdfCreated();
       } catch {
         if (isCurrent()) dispatch({ type: "failed" });
       } finally {
