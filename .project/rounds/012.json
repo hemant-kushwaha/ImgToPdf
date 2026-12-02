@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M4: PDF settings, remembered",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M4 PDF settings, remembered. CONTRACT: none, there is no HTTP API (static site). Module contract: lib/pdf/options.ts widens the settings to every agreed value (page size A4, Letter, Fit to image; orientation Auto, Portrait, Landscape; margins None, Small, Large; quality High, Medium, Small) from one set of lists; layoutPage keeps its signature but now implements all of them; lib/settings.ts has loadSettings and saveSettings, which never throw and keep the key 'imagetopdf.settings.v1'; useSettings() returns the settings and an update function; create() in useCreatePdf now takes the settings as an argument. STEPS: 1) install zod; 2) widen the options; 3) full layout rules (Letter 612 x 792 points, margins 0, 24 and 48 points, Fit to image makes the long side of the page the length of an A4 page plus the margin, Auto picks landscape only for wide pages, Portrait and Landscape force every page); 4) settings.ts with a Zod schema where each bad field falls back to its default on its own and unknown keys are dropped, and any storage error returns the defaults; 5) useSettings built on useSyncExternalStore so the static page always starts with the defaults and then shows the saved settings; 6) create() uses the chosen settings; 7) new text for the settings; 8) SettingsPanel with four groups of buttons (Page size, Orientation, Margins, Quality), 48 px tap targets, orientation turned off while Fit to image is chosen; 9) ImageWorkspace shows the panel above Create once there are images, turns it off while building, and clears an old result when a setting changes. Only settings are saved on the device, never the file name or any image. DEPENDENCIES: zod in client/ (it is in the PLAN.md stack; Go here is your approval to install it, as D-002 requires). TESTS: all 108 layout combinations (3 page sizes x 3 orientations x 3 margins x 4 rotations, portrait and landscape sources) with exact page sizes, margins, centring and shape; Letter, forced orientation, Fit to image cases; the settings store (missing, valid, invalid JSON, wrong types, one bad field, extra keys, storage that throws); the useSettings hook including a server-render test; create and buildPdf receiving the settings; encode at High and Small quality; and component tests for the whole settings flow (defaults pressed, saved settings shown, tapping saves the full object, Create uses the choice, the result is cleared on change, buttons off while building, orientation off for Fit to image, the file name is not saved). RISKS: the static page is built with the defaults, so a returning visitor may see the defaults for one frame before the saved settings appear; the plan avoids a hydration mismatch this way. Decisions to log: a bad saved field falls back on its own, the panel appears only once images exist, orientation keeps its value while turned off for Fit to image, and the type keeps the name PdfSettings."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is installed or written until you choose Go. Go also approves installing zod.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written and installs zod.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M4-pdf-settings stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}
