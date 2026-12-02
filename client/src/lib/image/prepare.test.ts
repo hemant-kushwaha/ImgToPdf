@@ -60,8 +60,13 @@ afterEach(() => {
 describe("prepareImage", () => {
   it("makes a 2400x1800 JPEG working copy at 0.92, a small thumbnail and rotation 0", async () => {
     stubBitmap(4000, 3000);
+    const fillStyles: string[] = [];
+    ctx.fillRect.mockImplementation(() => {
+      fillStyles.push(ctx.fillStyle);
+    });
     const prepared = await prepareImage(file());
 
+    expect(fillStyles).toEqual(["#ffffff"]);
     expect(prepared.width).toBe(2400);
     expect(prepared.height).toBe(1800);
     expect(prepared.rotation).toBe(0);
