@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { PreparedImage } from "@/lib/image/prepare";
 import { text } from "@/text/en";
 
@@ -15,10 +16,12 @@ export function ImageGrid({ images, onRemove }: Props) {
           key={image.id}
           className="relative overflow-hidden rounded-lg border border-gray-300 bg-gray-50"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- blob: URL, static export uses unoptimized images */}
-          <img
+          <Image
             src={image.thumbUrl}
             alt={text.grid.page(index + 1)}
+            width={image.width}
+            height={image.height}
+            unoptimized
             className="aspect-square w-full object-contain"
           />
           <span className="absolute left-2 top-2 rounded-full bg-gray-900 px-2 py-0.5 text-sm font-semibold text-white">
