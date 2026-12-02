@@ -148,6 +148,28 @@ describe("CreatePanel inside ImageWorkspace", () => {
     await act(async () => builds[0].resolve(new Blob(["pdf"])));
   });
 
+  it("disables Create while an image is being added", async () => {
+    render(<ImageWorkspace />);
+    await addImages("a.jpg");
+    expect(createButton()).not.toBeDisabled();
+
+    const resolvers: Array<() => void> = [];
+    mockPrepare.mockImplementation(
+      (file) =>
+        new Promise<PreparedImage>((resolve) => {
+          resolvers.push(() => resolve(preparedFor(file)));
+        }),
+    );
+    pick([jpeg("b.jpg")]);
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+
+    expect(addInput()).toBeDisabled();
+    expect(createButton()).toBeDisabled();
+
+    await act(async () => resolvers[0]());
+    await waitFor(() => expect(createButton()).not.toBeDisabled());
+  });
+
   it("does not start a second build while one is running", async () => {
     const builds = deferBuild();
     render(<ImageWorkspace />);

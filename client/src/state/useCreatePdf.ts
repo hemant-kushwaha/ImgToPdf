@@ -51,6 +51,8 @@ export function useCreatePdf(): {
           (page, total) => {
             if (isCurrent()) dispatch({ type: "progressed", page, total });
           },
+          undefined,
+          isCurrent,
         );
         if (!isCurrent()) return;
         const url = URL.createObjectURL(blob);

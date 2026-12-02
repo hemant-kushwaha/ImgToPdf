@@ -301,6 +301,28 @@ describe("ImageWorkspace", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-c.jpg");
   });
 
+  it("revokes the thumbnail URL and stops adding when unmounted while preparing", async () => {
+    const resolvers: Array<() => void> = [];
+    mockPrepare.mockImplementation(
+      (file) =>
+        new Promise<PreparedImage>((resolve) => {
+          resolvers.push(() => resolve(preparedFor(file)));
+        }),
+    );
+    const { unmount } = render(<ImageWorkspace />);
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg")]);
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+    revokeObjectURL.mockClear();
+
+    unmount();
+    resolvers[0]();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-a.jpg");
+    expect(mockPrepare).toHaveBeenCalledTimes(1);
+  });
+
   it("revokes the thumbnail URL of an image dropped at the limit", async () => {
     render(<ImageWorkspace />);
     pick(

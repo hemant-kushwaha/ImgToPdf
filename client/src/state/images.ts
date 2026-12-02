@@ -46,6 +46,9 @@ export function imagesReducer(
         adding: { done: 0, total: action.total },
       };
     case "added": {
+      // Last-resort guard: useImageList refuses images before dispatching
+      // "added" when the list is full. If this is ever reached the image is
+      // dropped here, so the caller must revoke its thumbUrl.
       if (state.images.length >= MAX_IMAGES) {
         return {
           ...state,

@@ -1,9 +1,9 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it, vi } from "vitest";
 import type { PreparedImage } from "@/lib/image/prepare";
-import { buildPdf, type BuildDeps } from "./build";
+import { BuildCancelledError, buildPdf, type BuildDeps } from "./build";
 import { DEFAULT_PDF_SETTINGS } from "./options";
-import { TINY_JPEG } from "./tinyJpeg";
+import { TINY_JPEG } from "./__fixtures__/tinyJpeg";
 import { createWriter } from "./writer";
 
 function image(id: string, width: number, height: number): PreparedImage {
@@ -100,6 +100,40 @@ describe("buildPdf", () => {
     await expect(
       buildPdf(IMAGES, DEFAULT_PDF_SETTINGS, () => {}, deps),
     ).rejects.toThrow("encode failed");
+    expect(deps.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops before the next page when isCurrent turns false and releases once", async () => {
+    const deps = makeDeps();
+    let current = true;
+    const onProgress = vi.fn((page: number) => {
+      if (page === 1) current = false;
+    });
+
+    await expect(
+      buildPdf(IMAGES, DEFAULT_PDF_SETTINGS, onProgress, deps, () => current),
+    ).rejects.toBeInstanceOf(BuildCancelledError);
+
+    expect(deps.encode).toHaveBeenCalledTimes(1);
+    expect(deps.encode).toHaveBeenCalledWith(IMAGES[0], "medium");
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(deps.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not encode anything when it is already cancelled", async () => {
+    const deps = makeDeps();
+
+    await expect(
+      buildPdf(
+        IMAGES,
+        DEFAULT_PDF_SETTINGS,
+        () => {},
+        deps,
+        () => false,
+      ),
+    ).rejects.toBeInstanceOf(BuildCancelledError);
+
+    expect(deps.encode).not.toHaveBeenCalled();
     expect(deps.release).toHaveBeenCalledTimes(1);
   });
 
