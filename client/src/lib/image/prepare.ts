@@ -1,3 +1,5 @@
+import { newId } from "./newId";
+
 export type Rotation = 0 | 90 | 180 | 270;
 
 export type PreparedImage = {
@@ -70,7 +72,7 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     const thumb = await toBlob(thumbCanvas, "image/jpeg", 0.8);
 
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       working,
       thumbUrl: URL.createObjectURL(thumb),
       width: size.width,
