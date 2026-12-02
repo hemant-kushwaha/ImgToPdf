@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fitWithin, prepareImage, THUMB_MAX } from "./prepare";
+import { fitWithin, prepareImage, THUMB_MAX, WORKING_MAX } from "./prepare";
 
 const ctx = {
   fillStyle: "",
@@ -58,8 +58,11 @@ afterEach(() => {
 });
 
 describe("prepareImage", () => {
-  it("makes a 2400x1800 JPEG working copy at 0.92, a small thumbnail and rotation 0", async () => {
-    stubBitmap(4000, 3000);
+  it("makes a WORKING_MAX-wide 4:3 JPEG working copy at 0.92, a small thumbnail and rotation 0", async () => {
+    // A 4:3 bitmap twice as wide as WORKING_MAX, so the expected size follows WORKING_MAX.
+    const expectedWidth = WORKING_MAX;
+    const expectedHeight = Math.round(WORKING_MAX * 0.75);
+    stubBitmap(WORKING_MAX * 2, Math.round(WORKING_MAX * 1.5));
     const fillStyles: string[] = [];
     ctx.fillRect.mockImplementation(() => {
       fillStyles.push(ctx.fillStyle);
@@ -67,19 +70,24 @@ describe("prepareImage", () => {
     const prepared = await prepareImage(file());
 
     expect(fillStyles).toEqual(["#ffffff"]);
-    expect(prepared.width).toBe(2400);
-    expect(prepared.height).toBe(1800);
+    expect(prepared.width).toBe(expectedWidth);
+    expect(prepared.height).toBe(expectedHeight);
     expect(prepared.rotation).toBe(0);
     expect(prepared.working.type).toBe("image/jpeg");
     expect(prepared.thumbUrl).toBe("blob:thumb");
-    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 2400, 1800);
+    expect(ctx.fillRect).toHaveBeenCalledWith(
+      0,
+      0,
+      expectedWidth,
+      expectedHeight,
+    );
     expect(ctx.drawImage).toHaveBeenNthCalledWith(
       1,
       expect.anything(),
       0,
       0,
-      2400,
-      1800,
+      expectedWidth,
+      expectedHeight,
     );
     expect(toBlobSpy).toHaveBeenNthCalledWith(
       1,

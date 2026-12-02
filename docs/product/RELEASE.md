@@ -106,21 +106,25 @@ The code review found no defect that justifies a code change without measurement
 - One page is encoded at a time while the PDF is built.
 - Thumbnail object URLs are revoked when an image is removed or the list is cleared.
 
-Tests lock this behaviour in: `client/src/lib/image/prepare.test.ts` and `client/src/lib/pdf/build.test.ts`.
+Tests lock this behaviour in: `client/src/lib/image/prepare.test.ts`, `client/src/lib/pdf/encode.test.ts` and `client/src/lib/pdf/build.test.ts`.
 
 Two memory peaks are the first suspects if a phone crashes:
 
 1. The full-resolution decode in `prepareImage`. A 12 to 24 MP photo takes about 48 to 96 MB while decoded. A fix would resize while decoding. This needs a decision before it is built.
-2. `pdf-lib` save, at about 3 times the PDF size (the document, the saved bytes and the Blob copy). A fix would be a writer that handles only JPEG. This needs a decision before it is built.
+2. `pdf-lib` save, at roughly 3 times the PDF size (the document, the saved bytes and the Blob copy). This is an unmeasured estimate. A fix would be a writer that handles only JPEG. This needs a decision before it is built.
 
 Neither fix is made. They stay pending until a real result shows they are needed.
 
 ## Failure ladder
 
-If a row fails, change one thing at a time, in this order (D-050), and re-run the failing rows:
+If a row fails, change one thing at a time, in this order, and re-run the failing rows. D-050 sets the order of `WORKING_MAX` first and `MAX_IMAGES` last. The High preset step in the middle is added by D-111.
 
-1. Lower `WORKING_MAX` from 2400 to 2000.
-2. Lower the High preset.
+1. Lower `WORKING_MAX` from 2400 to 2000. In the same change, lower High's `maxLong` (2400) to the new `WORKING_MAX` or below, because the test "never asks for more pixels than the working copy has" in `client/src/lib/pdf/options.test.ts` requires every preset `maxLong` to be at most `WORKING_MAX`. This is one change, not two steps. Update with it:
+   - `client/src/lib/pdf/encode.test.ts`: the High case pins `maxLong` 2400 (a 2400x1800 draw) and the working copies are stubbed at 2400x1800. Change them to the new values.
+   - `client/src/lib/pdf/options.ts`: High `maxLong`.
+   - `client/src/lib/image/prepare.test.ts` follows `WORKING_MAX` and needs no edit.
+   - The High size limit in the Pass rules may need a review after the change.
+2. Lower the High preset further (a D-111 addition, not part of D-050).
 3. Lower `MAX_IMAGES` (40, then 30) until every row passes.
 
 ## Owner checklist
