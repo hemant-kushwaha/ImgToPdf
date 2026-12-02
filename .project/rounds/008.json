@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M0: Scaffold",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M0 Scaffold. CONTRACT: none (static site, no HTTP API). STEPS: add out/, next-env.d.ts and *.tsbuildinfo to .gitignore; add a root package.json that only forwards scripts (dev, build, lint, typecheck, test, check) to client/; create client/ with Next.js 16 App Router (static export, unoptimized images), TypeScript strict, Tailwind CSS, ESLint flat config, Vitest with jsdom and Testing Library; add client/src/text/en.ts as the single home of UI text; a minimal home page with a title and tagline; client/.env.example with an empty optional NEXT_PUBLIC_UMAMI_WEBSITE_ID; fill in the commands in CLAUDE.md and README.md; record a decision for the root Prettier dependency; verify with npm run check, a static build (client/out/index.html) and the dev server. DEPENDENCIES: in client/: next@16, react@19, react-dom@19; dev: typescript, @types/node, @types/react, @types/react-dom, tailwindcss, @tailwindcss/postcss, eslint@9, eslint-config-next@16, vitest, @vitejs/plugin-react, jsdom, @testing-library/react, @testing-library/dom, @testing-library/jest-dom. At the root, dev only: prettier (needed by the format hook, one step beyond PLAN.md, logged as a decision). TESTS: one test renders the home page and checks the h1 text comes from en.ts. RISKS: if next typegen fails, next-env.d.ts is committed and typecheck becomes plain tsc --noEmit."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is installed or written until you choose Go.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M0-scaffold stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}

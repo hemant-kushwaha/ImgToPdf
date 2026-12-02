@@ -5,14 +5,16 @@
     "goal": "Create the repository structure for the chosen stack: one Next.js App Router package in client/ (TypeScript strict, React 19, output: \"export\", unoptimized images), Tailwind CSS, ESLint flat config run with the eslint CLI, Vitest with Testing Library and jsdom, and a root package.json with no workspaces whose scripts forward to client/. Add client/src/text/en.ts, an empty home page that reads its title from it, one passing test, .gitignore and .env.example (NEXT_PUBLIC_UMAMI_WEBSITE_ID). No server/ package. Fill the Commands section of CLAUDE.md (check: npm run check, dev: npm run dev) and replace the project name with ImageToPDF.",
     "done_when": "From the repository root, npm run check runs lint, tsc --noEmit and vitest run for client/ and passes with one test; npm run dev serves the home page on localhost; npm run build --prefix client writes static files to client/out/; CLAUDE.md Commands are filled in.",
     "depends_on": [],
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "M1",
     "title": "Add images and see previews",
     "goal": "A student picks images from files or gallery (accept image/jpeg, image/png, image/webp) or takes a photo with a capture=\"environment\" button. Each file is checked by its first bytes (lib/image/detect.ts), turned upright, painted on white, shrunk to a 2400 px JPEG working copy plus a 320 px thumbnail (lib/image/prepare.ts), one at a time with 'Adding n of m'. Thumbnails appear in the order picked, new ones at the end, each with a remove button. HEIC and unknown files get a clear message; files past 50 (MAX_IMAGES) are refused with a message. The line 'Your photos never leave this device' sits under the add buttons. State lives in state/images.ts; all text in text/en.ts.",
     "done_when": "npm run check passes with tests for detectType (JPEG, PNG, WEBP, HEIC and unknown headers), imagesReducer (append order, remove, 50 limit) and the add flow component with prepareImage mocked; in npm run dev, adding three photos shows three thumbnails in order, removing one works, and a .heic file shows the message.",
-    "depends_on": ["M0"],
+    "depends_on": [
+      "M0"
+    ],
     "status": "todo"
   },
   {
@@ -20,7 +22,9 @@
     "title": "Create and download a PDF",
     "goal": "Tapping Create builds one PDF with A4, Auto orientation, no margin and Medium quality: lib/pdf/layout.ts (pure rules for this case), lib/pdf/encode.ts (one reused canvas, JPEG at the preset), lib/pdf/writer.ts (the only file importing pdf-lib, loaded with import() on Create) and lib/pdf/build.ts (one page at a time, 'Building page n of m'). The create panel has a file name field pre-filled with document-YYYY-MM-DD (lib/filename.ts), shows a loading state, then a success state with the final size and a Download button, or an error with a hint to try Small quality or fewer images. Changing the list or the name clears the result.",
     "done_when": "npm run check passes with tests for layoutPage (A4 portrait and landscape images, no margin), defaultFileName and cleanFileName, buildPdf through the real pdf-lib writer (parsed back: right page count and A4 sizes), and the create panel states with buildPdf mocked; pdf-lib is not in the first-load bundle; in npm run dev, three images become a three-page PDF that downloads with the chosen name and opens correctly.",
-    "depends_on": ["M1"],
+    "depends_on": [
+      "M1"
+    ],
     "status": "todo"
   },
   {
@@ -28,7 +32,9 @@
     "title": "Reorder and rotate",
     "goal": "Each thumbnail can be dragged after a short press (@dnd-kit touch sensor with about 250 ms delay, pointer and keyboard sensors) and has move-earlier, move-later and rotate 90 degrees buttons with accessible labels. The thumbnail shows the rotation, page numbers follow the order, encodePage draws the image rotated, and layoutPage uses the rotated shape for Auto orientation. Any change clears the last PDF result.",
     "done_when": "npm run check passes with tests for imagesReducer moved and rotated actions (including first and last positions and 360 back to 0) and layoutPage with each rotation; in npm run dev the list can be reordered by drag and by buttons, scrolling the list on a phone-sized screen does not start a drag, and a portrait photo rotated once comes out as a landscape page in that position in the PDF.",
-    "depends_on": ["M2"],
+    "depends_on": [
+      "M2"
+    ],
     "status": "todo"
   },
   {
@@ -36,7 +42,9 @@
     "title": "PDF settings, remembered",
     "goal": "A settings panel offers page size (A4, Letter, Fit to image), orientation (Auto, Portrait, Landscape), margins (None, Small, Large) and quality (High, Medium, Small; Medium by default) as segmented buttons. layoutPage implements every rule in PLAN.md and the quality presets live in one place. lib/settings.ts saves the choices to localStorage under imagetopdf.settings.v1 and reads them back through a Zod schema, falling back to defaults on missing or corrupt data. Changing a setting clears the last PDF result.",
     "done_when": "npm run check passes with tests for layoutPage across every page size, orientation, margin and rotation combination, loadSettings with missing, valid and corrupt data, and the settings panel saving on change; in npm run dev the same images give different page sizes and file sizes for each choice, and settings survive a page reload while the file name does not.",
-    "depends_on": ["M3"],
+    "depends_on": [
+      "M3"
+    ],
     "status": "todo"
   },
   {
@@ -44,7 +52,9 @@
     "title": "Privacy, analytics and launch",
     "goal": "Add the /privacy page (files stay on the device, only settings are saved, Umami Cloud counts visits and PDFs created with no cookies and no file data) linked from the footer. Load the Umami script only when NEXT_PUBLIC_UMAMI_WEBSITE_ID is set and send pdf_created with no properties after each successful PDF (lib/analytics.ts). Show the browser's leave warning while images are in the list and no PDF has been downloaded. Add public/_headers with a CSP limiting connect-src to 'self' and the Umami host, plus nosniff, referrer and permissions headers. Deploy client/out to Cloudflare Pages on the free *.pages.dev address.",
     "done_when": "npm run check passes with tests for trackPdfCreated (no-op without Umami, no properties sent) and the leave-warning rule; the site is live on Cloudflare Pages, the response headers include the CSP, and the Umami dashboard shows a page view and a pdf_created event from the live site; free-plan limits for Umami and Cloudflare Pages are written under Risks in PLAN.md.",
-    "depends_on": ["M4"],
+    "depends_on": [
+      "M4"
+    ],
     "status": "todo"
   },
   {
@@ -52,7 +62,9 @@
     "title": "Release check on real phones",
     "goal": "Run the release gate (D-050) and the quality check (D-052) on the live site: 50 phone photos into one PDF on a real iPhone and a low-end Android phone at High, Medium and Small, plus a sideways photo, a transparent PNG and a HEIC from the Files app. Tune the quality presets, the working size or MAX_IMAGES if a phone crashes or a PDF is unreadable or too large, and record the results in docs/product/RELEASE.md.",
     "done_when": "docs/product/RELEASE.md lists each device, quality level, PDF size and pass or fail; every row passes, with MAX_IMAGES lowered if that was needed; npm run check passes after any tuning.",
-    "depends_on": ["M5"],
+    "depends_on": [
+      "M5"
+    ],
     "status": "todo"
   }
 ]
