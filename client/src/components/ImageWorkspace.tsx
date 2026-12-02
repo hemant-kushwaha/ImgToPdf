@@ -8,7 +8,7 @@ import { CreatePanel } from "./CreatePanel";
 import { ImageGrid } from "./ImageGrid";
 
 export function ImageWorkspace() {
-  const { state, addFiles, remove } = useImageList();
+  const { state, addFiles, remove, move, rotate } = useImageList();
   const { state: createState, create, clear } = useCreatePdf();
   const building = createState.status === "building";
   const adding = state.adding !== null;
@@ -29,6 +29,14 @@ export function ImageWorkspace() {
         onRemove={(id) => {
           clear();
           remove(id);
+        }}
+        onMove={(id, to) => {
+          clear();
+          move(id, to);
+        }}
+        onRotate={(id) => {
+          clear();
+          rotate(id);
         }}
         disabled={building}
       />

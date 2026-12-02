@@ -1,19 +1,24 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it, vi } from "vitest";
-import type { PreparedImage } from "@/lib/image/prepare";
+import type { PreparedImage, Rotation } from "@/lib/image/prepare";
 import { BuildCancelledError, buildPdf, type BuildDeps } from "./build";
 import { DEFAULT_PDF_SETTINGS } from "./options";
 import { TINY_JPEG } from "./__fixtures__/tinyJpeg";
 import { createWriter } from "./writer";
 
-function image(id: string, width: number, height: number): PreparedImage {
+function image(
+  id: string,
+  width: number,
+  height: number,
+  rotation: Rotation = 0,
+): PreparedImage {
   return {
     id,
     working: new Blob(["w"]),
     thumbUrl: `blob:${id}`,
     width,
     height,
-    rotation: 0,
+    rotation,
   };
 }
 
@@ -51,6 +56,28 @@ describe("buildPdf", () => {
     expect(sizes[1].height).toBeCloseTo(595.28, 2);
     expect(sizes[2].width).toBeCloseTo(595.28, 2);
     expect(sizes[2].height).toBeCloseTo(841.89, 2);
+  });
+
+  it("turns a rotated portrait image into a landscape page at its position", async () => {
+    const rotated = [
+      image("a", 1200, 1600),
+      image("b", 1200, 1600, 90),
+      image("c", 1200, 1600),
+    ];
+    const deps = makeDeps();
+    const blob = await buildPdf(rotated, DEFAULT_PDF_SETTINGS, () => {}, deps);
+
+    const doc = await PDFDocument.load(await blob.arrayBuffer());
+    const sizes = doc.getPages().map((page) => page.getSize());
+    expect(sizes.map((size) => size.width > size.height)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(sizes[1].width).toBeCloseTo(841.89, 2);
+    expect(sizes[1].height).toBeCloseTo(595.28, 2);
+    expect(deps.encode).toHaveBeenCalledWith(rotated[1], "medium");
+    expect(vi.mocked(deps.encode).mock.calls[1][0].rotation).toBe(90);
   });
 
   it("reports progress in order and encodes one page at a time in image order", async () => {

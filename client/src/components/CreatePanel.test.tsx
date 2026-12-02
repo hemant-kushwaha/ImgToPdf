@@ -276,6 +276,65 @@ describe("CreatePanel inside ImageWorkspace", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
   });
 
+  it("hides Download and revokes the URL when an image is moved", async () => {
+    await createdPdf();
+    fireEvent.click(screen.getByRole("button", { name: "Move page 1 later" }));
+    expect(
+      screen.queryByRole("link", { name: text.create.download }),
+    ).toBeNull();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
+  });
+
+  it("hides Download and revokes the URL when an image is rotated", async () => {
+    await createdPdf();
+    fireEvent.click(screen.getByRole("button", { name: "Rotate page 1" }));
+    expect(
+      screen.queryByRole("link", { name: text.create.download }),
+    ).toBeNull();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
+  });
+
+  it("disables the move and rotate buttons while building", async () => {
+    const builds = deferBuild();
+    render(<ImageWorkspace />);
+    await addImages("a.jpg", "b.jpg");
+
+    fireEvent.click(createButton());
+    await waitFor(() => expect(builds).toHaveLength(1));
+
+    const buttons = screen.getAllByRole("button", {
+      name: /^(Move page|Rotate page)/,
+    });
+    expect(buttons).toHaveLength(6);
+    for (const button of buttons) {
+      expect(button).toBeDisabled();
+    }
+
+    await act(async () => builds[0].resolve(new Blob(["pdf"])));
+  });
+
+  it("builds with the images in the new order and the rotation set", async () => {
+    mockBuild.mockResolvedValue(new Blob(["pdf"]));
+    render(<ImageWorkspace />);
+    await addImages("a.jpg", "b.jpg", "c.jpg");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Move page 3 earlier" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Rotate page 1" }));
+    // order is now a (rotated), c, b
+    fireEvent.click(createButton());
+    await screen.findByRole("link", { name: text.create.download });
+
+    expect(mockBuild).toHaveBeenCalledTimes(1);
+    const [images] = mockBuild.mock.calls[0];
+    expect(images.map((image) => [image.id, image.rotation])).toEqual([
+      ["id-a.jpg", 90],
+      ["id-c.jpg", 0],
+      ["id-b.jpg", 0],
+    ]);
+  });
+
   it("hides Download and revokes the URL when images are added", async () => {
     await createdPdf();
     pick([jpeg("c.jpg")]);

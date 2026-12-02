@@ -1,4 +1,4 @@
-import type { PreparedImage } from "@/lib/image/prepare";
+import type { PreparedImage, Rotation } from "@/lib/image/prepare";
 
 export const MAX_IMAGES = 50;
 
@@ -18,13 +18,41 @@ export type ImageAction =
   | { type: "rejected"; message: AddMessage }
   | { type: "addFinished" }
   | { type: "limitReached"; refused: number }
-  | { type: "removed"; id: string };
+  | { type: "removed"; id: string }
+  | { type: "moved"; id: string; to: number }
+  | { type: "rotated"; id: string };
 
 export const initialImageState: ImageListState = {
   images: [],
   adding: null,
   messages: [],
 };
+
+export function nextRotation(r: Rotation): Rotation {
+  switch (r) {
+    case 0:
+      return 90;
+    case 90:
+      return 180;
+    case 180:
+      return 270;
+    case 270:
+      return 0;
+  }
+}
+
+// The index a dragged image should move to, or null when nothing changes.
+export function dropTarget(
+  images: PreparedImage[],
+  activeId: string,
+  overId: string | null,
+): number | null {
+  if (overId === null || overId === activeId) return null;
+  const from = images.findIndex((image) => image.id === activeId);
+  const to = images.findIndex((image) => image.id === overId);
+  if (from === -1 || to === -1) return null;
+  return to;
+}
 
 export function roomLeft(state: ImageListState): number {
   return Math.max(0, MAX_IMAGES - state.images.length);
@@ -81,6 +109,26 @@ export function imagesReducer(
       return {
         ...state,
         images: state.images.filter((image) => image.id !== action.id),
+      };
+    }
+    case "moved": {
+      const from = state.images.findIndex((image) => image.id === action.id);
+      if (from === -1) return state;
+      const to = Math.min(Math.max(action.to, 0), state.images.length - 1);
+      if (to === from) return state;
+      const images = state.images.filter((image) => image.id !== action.id);
+      images.splice(to, 0, state.images[from]);
+      return { ...state, images };
+    }
+    case "rotated": {
+      if (!state.images.some((image) => image.id === action.id)) return state;
+      return {
+        ...state,
+        images: state.images.map((image) =>
+          image.id === action.id
+            ? { ...image, rotation: nextRotation(image.rotation) }
+            : image,
+        ),
       };
     }
   }
