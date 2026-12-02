@@ -1,0 +1,56 @@
+{
+  "title": "Confirm the technical plan",
+  "stage": "planning",
+  "ready": true,
+  "review": {
+    "summary": "ImageToPDF is built as one TypeScript Next.js App Router package in client/, exported as static files and hosted on Cloudflare Pages' free plan, with no server, API or database. It is styled with Tailwind CSS and uses pdf-lib, loaded only when Create is tapped, to write the PDF. Reordering uses @dnd-kit with a short press plus move buttons, settings are checked with Zod, tests run on Vitest, and Umami Cloud's free plan counts visits and PDFs created. Each photo is shrunk once when added and pages are built one at a time to keep phone memory low. The milestones, in order: M0 Scaffold; M1 Add images and see previews; M2 Create and download a PDF; M3 Reorder and rotate; M4 PDF settings, remembered; M5 Privacy, analytics and launch; M6 Release check on real phones.",
+    "ideas": [
+      {
+        "title": "A usable PDF by M2",
+        "detail": "After M2 a student can already add photos and download an A4 PDF. If time runs short, M3 and M4 can each ship on their own, so there is always a working site."
+      },
+      {
+        "title": "The privacy promise is also enforced by the site",
+        "detail": "The security headers in M5 allow the page to talk only to its own address and Umami. Even a bug or a bad library could not send an image anywhere."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "Memory on real phones is only proven in M6",
+        "detail": "The plan keeps only compressed copies and builds one page at a time, but iPhone Safari can still close the tab. If M6 fails, the working size, then the 50-image limit, is lowered (D-050)."
+      },
+      {
+        "title": "Free plan limits",
+        "detail": "Umami Cloud's free plan has a monthly event cap and limited data history, and Cloudflare Pages limits builds per month. Both are checked in M5. You are told before any upgrade is suggested (D-060)."
+      },
+      {
+        "title": "Assumed: Fit to image page size",
+        "detail": "With Fit to image, the page takes the photo's shape, and its long side is the height of an A4 page. This is easy to change later if you want something else."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "approve-stack",
+      "topic": "Stack",
+      "type": "approve",
+      "text": "Stack: TypeScript, Next.js App Router (React 19) in one client/ package exported as static files, Tailwind CSS, pdf-lib loaded on Create, @dnd-kit for reordering, Zod for saved settings, Vitest with Testing Library, ESLint, npm with no server/ package. Hosted on Cloudflare Pages (free, *.pages.dev address), with Umami Cloud free analytics.",
+      "detail": "Every library is free and open source. Adding a library or service later needs a new decision. The full plan is in docs/product/PLAN.md."
+    },
+    {
+      "id": "approve-milestones",
+      "topic": "Milestone order",
+      "type": "approve",
+      "text": "Build order: M0 Scaffold; M1 Add images and see previews; M2 Create and download a PDF; M3 Reorder and rotate; M4 PDF settings, remembered; M5 Privacy, analytics and launch; M6 Release check on real phones.",
+      "detail": "Each milestone is one /build run that you can see working, and each ends with npm run check passing. M6 needs you, a real iPhone and a low-end Android phone."
+    },
+    {
+      "id": "what-to-change",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change?",
+      "why": "This is the last chance to adjust the stack or the order before M0 starts.",
+      "required": false
+    }
+  ]
+}

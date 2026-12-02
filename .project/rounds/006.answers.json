@@ -1,0 +1,28 @@
+{
+  "round": "006",
+  "submittedAt": "2026-12-02T12:55:14.753Z",
+  "answers": {
+    "stack": {
+      "value": "One Next.js package in client/, exported as static files"
+    },
+    "image-pipeline": {
+      "value": "Shrink once on arrival, build pages one at a time"
+    },
+    "pdf-library": {
+      "value": "pdf-lib, loaded only when Create is tapped"
+    },
+    "reorder": {
+      "value": "Drag with a short press, plus move-earlier and move-later buttons"
+    },
+    "styling": {
+      "value": "Tailwind CSS"
+    },
+    "hosting": {
+      "value": "Cloudflare Pages"
+    },
+    "analytics": {
+      "value": "Umami Cloud, free plan"
+    }
+  },
+  "notes": "I am building and launching this project entirely on free tiers.\n\nImportant constraints:\n- No paid services, subscriptions, APIs, or hosting.\n- Use free and open-source libraries wherever possible.\n- Cloudflare Pages free hosting.\n- Umami Cloud free analytics plan.\n- No backend, database, or paid infrastructure.\n- Avoid unnecessary dependencies and keep the production bundle lightweight.\n- Do not introduce services that require payment details or automatically start paid subscriptions.\n\nIf a free-tier service reaches its limits, inform me before recommending an upgrade. Prefer a free alternative rather than introducing costs.\n\nKeep the architecture simple, maintainable, and suitable for a small independent project. Do not compromise reliability or user privacy just to save a few lines of code."
+}

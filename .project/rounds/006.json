@@ -1,0 +1,212 @@
+{
+  "title": "Technical choices for ImageToPDF",
+  "stage": "planning",
+  "ready": false,
+  "review": {
+    "summary": "I would build ImageToPDF as one Next.js App Router package in TypeScript, exported as plain static files, with no server folder, API or database (D-041, D-045). Each image is decoded once when it is added, turned upright, shrunk to a working copy and stored as a small JPEG with a thumbnail. The original is then released, so the phone holds compressed copies and never 50 full photos. When the user taps Create, a PDF library that loads only at that moment lays out each page with tested page-size, orientation and margin rules, re-encodes one image at a time at the chosen quality, and hands back a file to download. The code is split into the image pipeline, the page layout rules, the PDF writer and the UI, so later PDF tools can reuse the first three.",
+    "ideas": [
+      {
+        "title": "Let the iPhone convert HEIC for you",
+        "detail": "When the file picker asks only for JPEG, PNG and WEBP, iPhone Safari converts gallery photos to JPEG before handing them over. Most iPhone students should then never see the HEIC message. The message is still needed for HEIC files picked from the Files app. Detect those by their first bytes, because the file name and type can be wrong."
+      },
+      {
+        "title": "Load the PDF library only on Create",
+        "detail": "The PDF library is the largest piece of code in the app. Loading it when the user taps Create, or quietly after the first image is added, keeps the first visit fast on a slow phone connection."
+      },
+      {
+        "title": "One image at a time, with visible progress",
+        "detail": "Process added images and PDF pages in a simple queue and show 'Adding 12 of 30' or 'Building page 12 of 30'. This keeps memory flat and gives the loading state you asked for (D-052) without extra work."
+      },
+      {
+        "title": "Page layout as pure, tested rules",
+        "detail": "Keep the page-size, orientation, margin and rotation rules as plain functions with no browser code. They can then be covered by fast unit tests for every combination, which is where 'PDF page dimensions are handled correctly' (D-052) is won or lost."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "iPhone Safari memory limits",
+        "detail": "iPhone Safari limits how much image memory a tab may use and closes the tab without warning when it goes over. The code must free each canvas and preview right after use and never hold decoded photos in a list. The 50-image test on real devices (D-050) is the only proof."
+      },
+      {
+        "title": "The 'Leave this page?' warning is unreliable on iPhone",
+        "detail": "iPhone Safari often ignores this warning, so the D-049 safeguard mainly protects Android and desktop users. A tab that the phone reloads after the camera opens is not covered on any phone. Keeping memory low is the main defence that stays within the agreed scope."
+      },
+      {
+        "title": "Sideways photos and transparent PNGs",
+        "detail": "Phone photos store their rotation in a hidden tag that PDF libraries ignore, so pages come out sideways unless every image is redrawn upright first. Transparent PNGs turn black when saved as JPEG unless they are painted onto white. Both need tests and a check on a real phone."
+      },
+      {
+        "title": "The recommended PDF library is no longer updated",
+        "detail": "pdf-lib is stable and widely used, but it has had no release since 2021. Keep it behind one small module of our own so it can be replaced by a maintained fork or a small custom writer without touching the rest of the app."
+      },
+      {
+        "title": "Static export limits",
+        "detail": "A static export has no API routes, no server-side image optimisation and no response headers set by Next.js. That fits a site with no backend, but security headers must be set at the host, and the builder must not use server-only Next.js features."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "stack",
+      "topic": "Stack and layout",
+      "type": "single",
+      "text": "How should the code be laid out?",
+      "why": "The project kit expects a client and a server package, but v1 has no server (D-041). This decides what the root check command runs and what the builder sets up first.",
+      "options": [
+        {
+          "label": "One Next.js package in client/, exported as static files",
+          "detail": "TypeScript, Next.js App Router built as plain static files, Zod to check saved settings, and Vitest with Testing Library. The root check covers only client/ and nothing server-side is ever built.",
+          "recommended": true
+        },
+        {
+          "label": "One Next.js app at the repository root, no client/ folder",
+          "detail": "Shortest paths, but the layout differs from what the project kit and its agents expect, so expect small fixes to the kit's scripts."
+        },
+        {
+          "label": "Keep client/ and an empty server/ for later",
+          "detail": "Matches the kit exactly, but you lint, type-check and maintain a package that does nothing in v1."
+        }
+      ]
+    },
+    {
+      "id": "image-pipeline",
+      "topic": "Image handling and memory",
+      "type": "single",
+      "text": "How should photos be prepared so that 50 of them fit in a phone's memory?",
+      "why": "This is the main technical risk in v1 (D-038, D-050). It decides whether a low-end phone survives a 50-page PDF.",
+      "options": [
+        {
+          "label": "Shrink once on arrival, build pages one at a time",
+          "detail": "Each photo is turned upright, shrunk to about 2400 pixels on its long side and kept as a JPEG copy with a thumbnail, and the original is released. Create re-encodes one page at a time at the chosen quality, so memory stays low and changing quality only redoes the encoding.",
+          "recommended": true
+        },
+        {
+          "label": "Keep the original files and process everything on Create",
+          "detail": "Keeps every pixel for High quality, but the phone holds up to 50 full photos at once and Create becomes slow. This is the setup most likely to crash a low-end phone."
+        },
+        {
+          "label": "Shrink on arrival, and do the work in a background worker",
+          "detail": "The page never freezes while photos are processed, but it needs recent Safari features and more code to coordinate. It can be added later if the simpler version stutters."
+        }
+      ]
+    },
+    {
+      "id": "pdf-library",
+      "topic": "PDF library",
+      "type": "single",
+      "text": "Which tool should write the PDF in the browser?",
+      "why": "It sets how large the download is, how exact the page sizes are and how much memory Create uses.",
+      "options": [
+        {
+          "label": "pdf-lib, loaded only when Create is tapped",
+          "detail": "It embeds JPEG images as they are, so there is no second compression, and it sets page sizes exactly. Its size does not affect the first visit. It is no longer updated, so it sits behind one module of our own.",
+          "recommended": true
+        },
+        {
+          "label": "jsPDF",
+          "detail": "Popular and still updated, but larger, with many features you will not use. Its image handling can compress photos a second time or keep extra copies in memory."
+        },
+        {
+          "label": "A small PDF writer of our own",
+          "detail": "A PDF made only of JPEG pages is a simple format: this gives the smallest download and full control over memory. It is about 150 lines that you own, test and debug yourself."
+        }
+      ]
+    },
+    {
+      "id": "reorder",
+      "topic": "Reordering on phones",
+      "type": "single",
+      "text": "How should students reorder images on a small touch screen?",
+      "why": "Drag to reorder is in v1 (D-028), but on phones it competes with scrolling, and it does not work for keyboard or screen-reader users.",
+      "options": [
+        {
+          "label": "Drag with a short press, plus move-earlier and move-later buttons",
+          "detail": "A drag library starts dragging only after a short press, so scrolling still works, and the buttons cover keyboards, screen readers and fiddly phones. Each thumbnail gets two more small buttons.",
+          "recommended": true
+        },
+        {
+          "label": "Drag only",
+          "detail": "Cleanest look, but drags start by accident while scrolling, and the list cannot be reordered without a pointer."
+        },
+        {
+          "label": "Buttons only, no drag",
+          "detail": "Simplest and fully reliable, but moving page 30 to the top takes many taps, and it drops drag, which is in the v1 scope."
+        }
+      ]
+    },
+    {
+      "id": "styling",
+      "topic": "Styling",
+      "type": "single",
+      "text": "How should the interface be styled?",
+      "why": "You asked for a clean, modern, mobile-first interface and a fast first load (D-045, D-052). The styling method affects both.",
+      "options": [
+        {
+          "label": "Tailwind CSS",
+          "detail": "Styles are written next to the markup and only the CSS in use is shipped, with nothing extra running in the browser. This keeps the site light and the spacing consistent, and it works well with the frontend-design skill you approved.",
+          "recommended": true
+        },
+        {
+          "label": "CSS Modules",
+          "detail": "Plain CSS in one file per component, built into Next.js with no new tool. More files and class names to manage."
+        },
+        {
+          "label": "A component kit (shadcn/ui with Radix)",
+          "detail": "Ready-made, accessible menus and dialogs save time, but there is more code to load and the site is more likely to look like many others."
+        }
+      ]
+    },
+    {
+      "id": "hosting",
+      "topic": "Hosting",
+      "type": "single",
+      "text": "Where should the static site be hosted for free?",
+      "why": "v1 must run on free static hosting (D-041). The host also decides preview links, security headers and future limits.",
+      "options": [
+        {
+          "label": "Cloudflare Pages",
+          "detail": "Free with no bandwidth limit, and commercial use is allowed. It deploys from GitHub on every push with preview links and lets you set security headers in one file (check current free limits).",
+          "recommended": true
+        },
+        {
+          "label": "Vercel (Hobby plan)",
+          "detail": "The smoothest Next.js setup, but the free plan is for non-commercial use only, so adding even a tip link later would mean a paid plan."
+        },
+        {
+          "label": "GitHub Pages",
+          "detail": "Free and simple, but there are no preview links and no custom security headers. The site sits under a /repository-name path unless you add your own domain."
+        },
+        {
+          "label": "Netlify (free plan)",
+          "detail": "Similar to Cloudflare Pages, but the free plan has a monthly usage allowance, and the site pauses if you go over it."
+        }
+      ]
+    },
+    {
+      "id": "analytics",
+      "topic": "Analytics tool",
+      "type": "single",
+      "text": "Which cookie-free analytics tool should count visitors and PDFs created?",
+      "why": "Your success measure counts PDFs created per week (D-037, D-048). The tool must count a custom event, stay free and not need a server (D-041). It is named on the privacy page (D-049).",
+      "options": [
+        {
+          "label": "Umami Cloud, free plan",
+          "detail": "Cookie-free, counts visits and a 'pdf_created' event with one small script, and is free up to a monthly event limit well above your target (check this). No file names or content are ever sent.",
+          "recommended": true
+        },
+        {
+          "label": "GoatCounter",
+          "detail": "Free for non-commercial sites, cookie-free and very small. A PDF-created event can be counted, but its reports are more basic."
+        },
+        {
+          "label": "Cloudflare Web Analytics",
+          "detail": "Free and cookie-free, and it fits Cloudflare hosting, but it only counts page views. 'PDFs created' could not be measured, which breaks your success measure."
+        },
+        {
+          "label": "Plausible",
+          "detail": "Polished and cookie-free, but it is paid (about $9 a month) unless you host it yourself, which adds the server v1 rules out."
+        }
+      ]
+    }
+  ]
+}
