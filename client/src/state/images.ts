@@ -17,6 +17,7 @@ export type ImageAction =
   | { type: "added"; image: PreparedImage }
   | { type: "rejected"; message: AddMessage }
   | { type: "addFinished" }
+  | { type: "limitReached"; refused: number }
   | { type: "removed"; id: string };
 
 export const initialImageState: ImageListState = {
@@ -66,6 +67,12 @@ export function imagesReducer(
       };
     case "addFinished":
       return { ...state, adding: null };
+    case "limitReached":
+      return {
+        ...state,
+        adding: null,
+        messages: [{ kind: "limit", refused: action.refused }],
+      };
     case "removed": {
       if (!state.images.some((image) => image.id === action.id)) return state;
       return {

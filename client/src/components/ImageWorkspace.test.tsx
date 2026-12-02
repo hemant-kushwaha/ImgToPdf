@@ -228,6 +228,121 @@ describe("ImageWorkspace", () => {
     expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES);
   });
 
+  it("does not use up a slot on a rejected file when the limit is near", async () => {
+    render(<ImageWorkspace />);
+    pick(
+      addInput(),
+      Array.from({ length: MAX_IMAGES - 1 }, (_, i) => jpeg(`f${i}.jpg`)),
+    );
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES - 1);
+        expect(addInput()).not.toBeDisabled();
+      },
+      { timeout: 5000 },
+    );
+    mockPrepare.mockClear();
+
+    pick(addInput(), [
+      makeFile("photo.heic", HEADERS.heic),
+      jpeg("x.jpg"),
+      jpeg("y.jpg"),
+    ]);
+
+    expect(
+      await screen.findByText(text.messages.limit(1, MAX_IMAGES)),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(text.messages.heic("photo.heic")),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES),
+    );
+    expect(mockPrepare.mock.calls.map((call) => call[0].name)).toEqual([
+      "x.jpg",
+    ]);
+    expect(screen.queryByText(/^Adding/)).not.toBeInTheDocument();
+  });
+
+  it("shows no progress when nothing can be added because the list is full", async () => {
+    render(<ImageWorkspace />);
+    pick(
+      addInput(),
+      Array.from({ length: MAX_IMAGES }, (_, i) => jpeg(`f${i}.jpg`)),
+    );
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES);
+        expect(addInput()).not.toBeDisabled();
+      },
+      { timeout: 5000 },
+    );
+
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg")]);
+
+    expect(
+      await screen.findByText(text.messages.limit(2, MAX_IMAGES)),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Adding/)).not.toBeInTheDocument();
+    expect(addInput()).not.toBeDisabled();
+  });
+
+  it("revokes the thumbnail URLs of all remaining pages when unmounted", async () => {
+    const { unmount } = render(<ImageWorkspace />);
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg"), jpeg("c.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(3));
+    fireEvent.click(screen.getByRole("button", { name: "Remove page 2" }));
+    revokeObjectURL.mockClear();
+
+    unmount();
+
+    expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-a.jpg");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-c.jpg");
+  });
+
+  it("revokes the thumbnail URL of an image dropped at the limit", async () => {
+    render(<ImageWorkspace />);
+    pick(
+      addInput(),
+      Array.from({ length: MAX_IMAGES - 1 }, (_, i) => jpeg(`f${i}.jpg`)),
+    );
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES - 1);
+        expect(addInput()).not.toBeDisabled();
+      },
+      { timeout: 5000 },
+    );
+
+    const resolvers: Array<() => void> = [];
+    mockPrepare.mockImplementation(
+      (file) =>
+        new Promise<PreparedImage>((resolve) => {
+          resolvers.push(() => resolve(preparedFor(file)));
+        }),
+    );
+    const first = jpeg("first.jpg");
+    const second = jpeg("second.jpg");
+    pick(addInput(), [first]);
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+    pick(addInput(), [second]);
+    await waitFor(() => expect(resolvers).toHaveLength(2));
+
+    resolvers[0]();
+    await waitFor(() =>
+      expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES),
+    );
+    revokeObjectURL.mockClear();
+    resolvers[1]();
+
+    expect(
+      await screen.findByText(text.messages.limit(1, MAX_IMAGES)),
+    ).toBeInTheDocument();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-second.jpg");
+    expect(screen.getAllByRole("img")).toHaveLength(MAX_IMAGES);
+  });
+
   it("has the right input attributes and shows the privacy line", () => {
     render(<ImageWorkspace />);
     const accept = "image/jpeg,image/png,image/webp";

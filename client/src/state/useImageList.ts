@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { detectType, readHeader } from "@/lib/image/detect";
 import { prepareImage } from "@/lib/image/prepare";
 import {
+  MAX_IMAGES,
   imagesReducer,
   initialImageState,
   roomLeft,
@@ -16,16 +17,39 @@ export function useImageList(): {
   remove: (id: string) => void;
 } {
   const [state, dispatch] = useReducer(imagesReducer, initialImageState);
+  const imagesRef = useRef(state.images);
+
+  useEffect(() => {
+    imagesRef.current = state.images;
+  }, [state.images]);
+
+  useEffect(
+    () => () => {
+      for (const image of imagesRef.current) {
+        URL.revokeObjectURL(image.thumbUrl);
+      }
+    },
+    [],
+  );
 
   const addFiles = useCallback(
     async (files: File[]) => {
       if (files.length === 0) return;
       const room = roomLeft(state);
-      const accepted = files.slice(0, room);
-      const refused = files.length - accepted.length;
+      if (room === 0) {
+        dispatch({ type: "limitReached", refused: files.length });
+        return;
+      }
 
-      dispatch({ type: "addStarted", total: accepted.length });
-      for (const file of accepted) {
+      dispatch({ type: "addStarted", total: files.length });
+      let added = 0;
+      let refused = 0;
+      for (let index = 0; index < files.length; index++) {
+        if (added >= room) {
+          refused += files.length - index;
+          break;
+        }
+        const file = files[index];
         try {
           const type = detectType(await readHeader(file));
           if (type === "heic") {
@@ -40,7 +64,13 @@ export function useImageList(): {
             });
           } else {
             const image = await prepareImage(file);
-            dispatch({ type: "added", image });
+            if (imagesRef.current.length >= MAX_IMAGES) {
+              URL.revokeObjectURL(image.thumbUrl);
+              refused += 1;
+            } else {
+              added += 1;
+              dispatch({ type: "added", image });
+            }
           }
         } catch {
           dispatch({

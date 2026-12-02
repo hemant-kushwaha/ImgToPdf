@@ -95,6 +95,17 @@ describe("imagesReducer", () => {
     expect(imagesReducer(state, { type: "removed", id: "zzz" })).toBe(state);
   });
 
+  it("limitReached shows only the limit message and no progress", () => {
+    const withOld = run([
+      { type: "addStarted", total: 1 },
+      { type: "rejected", message: { kind: "failed", fileName: "old.jpg" } },
+      { type: "addFinished" },
+    ]);
+    const state = imagesReducer(withOld, { type: "limitReached", refused: 3 });
+    expect(state.adding).toBeNull();
+    expect(state.messages).toEqual([{ kind: "limit", refused: 3 }]);
+  });
+
   it("enforces the 50 image limit", () => {
     expect(roomLeft(initialImageState)).toBe(MAX_IMAGES);
     expect(MAX_IMAGES).toBe(50);
