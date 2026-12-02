@@ -1,0 +1,33 @@
+{
+  "round": "001",
+  "submittedAt": "2026-12-02T12:25:23.291Z",
+  "answers": {
+    "name": {
+      "value": "ImageToPDF"
+    },
+    "idea": {
+      "value": "A simple, fast website that allows users to convert images into a single PDF file. Users can upload multiple images, arrange their order, adjust basic settings, and download the final PDF without any complicated steps."
+    },
+    "who": {
+      "value": "Students, office workers, and everyday internet users who frequently need to convert photos, scanned documents, or multiple images into a single PDF for assignments, applications, forms, and document sharing."
+    },
+    "today": {
+      "value": "Currently, users rely on random online converters, mobile apps, or desktop software. Many websites have annoying ads, file size restrictions, confusing interfaces, privacy concerns, or unnecessary steps. I want to provide a clean, free, and straightforward alternative."
+    },
+    "where": {
+      "value": [
+        "Web app that works on a phone"
+      ]
+    },
+    "audience": {
+      "value": "Anyone on the internet"
+    },
+    "size": {
+      "value": "A usable v1 in 2 to 4 weeks"
+    },
+    "success": {
+      "value": "Within three months, I want at least 500 unique users to try the website, with 100+ users using it regularly. The main goal is to build a reliable tool that converts images to PDF quickly, works well on mobile and desktop, and provides a smooth experience without requiring registration."
+    }
+  },
+  "notes": "Keep the product minimal and focused. Prioritize speed, simplicity, mobile responsiveness, and privacy.\n\nFor v1, focus on:\n- Upload multiple images (JPG, JPEG, PNG, WEBP).\n- Drag and drop image reordering.\n- Preview uploaded images.\n- Convert all images into one PDF.\n- Download the generated PDF.\n- Basic PDF settings such as page size, orientation, and margins.\n\nAvoid user accounts, payments, cloud storage, and unnecessary features for now. Prefer client-side processing wherever practical so users' files remain on their devices."
+}

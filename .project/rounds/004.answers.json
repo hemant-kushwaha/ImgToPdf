@@ -1,0 +1,25 @@
+{
+  "round": "004",
+  "submittedAt": "2026-12-02T12:46:58.620Z",
+  "answers": {
+    "orientation": {
+      "value": "Auto per page, with Portrait or Landscape to force all"
+    },
+    "default-quality": {
+      "value": "Medium"
+    },
+    "static-site": {
+      "value": true
+    },
+    "initial-order": {
+      "value": "In the order they were picked, new ones added at the end"
+    },
+    "browsers": {
+      "value": "Recent versions of Safari on iPhone, Chrome on Android, and current desktop browsers"
+    },
+    "language": {
+      "value": "English only, all text kept in one place"
+    }
+  },
+  "notes": "The product should be a lightweight, fully client-side image-to-PDF utility.\n\nTechnical priorities:\n- Use Next.js for the frontend.\n- No backend, database, authentication, or file uploads.\n- Generate PDFs entirely in the browser.\n- Optimize large images before PDF generation to control memory usage.\n- Keep image quality readable while minimizing PDF size.\n- Ensure camera and gallery uploads work on supported mobile browsers.\n- Use a modular, maintainable architecture.\n- Keep all UI text centralized for future translations.\n- Optimize initial loading speed and overall performance.\n\nDo not introduce additional features or infrastructure beyond the agreed v1 scope. Prioritize correctness, privacy, reliability, and mobile usability."
+}

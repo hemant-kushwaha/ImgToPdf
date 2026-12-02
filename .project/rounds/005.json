@@ -1,0 +1,85 @@
+{
+  "title": "Confirm the v1 scope",
+  "stage": "discovery",
+  "ready": true,
+  "review": {
+    "summary": "ImageToPDF is a free, mobile-first website for students who photograph pages of notes and assignments on their phone and need one PDF to submit. It is a static Next.js site with no backend, database, accounts, payments or ads; every image is processed in the browser and never leaves the device, and only the last settings are remembered. In v1 the student adds up to 50 JPG, JPEG, PNG or WEBP images from the gallery or camera, sees them in the order picked, reorders, rotates or removes them, chooses page size, orientation, margins and quality (Medium by default), renames the file, sees its size and downloads one PDF. It is English only, works on recent Safari on iPhone, Chrome on Android and current desktop browsers, and cookie-free analytics count visitors and PDFs created. Success after three months is 500 unique visitors and 100+ PDFs created per week.",
+    "ideas": [
+      {
+        "title": "Count failures, not just successes",
+        "detail": "Next to the 'PDF created' count, send a 'PDF failed' count (no file details) when generation errors out. It is the only way you will learn that real students' phones run out of memory, since you have no server logs and no accounts."
+      },
+      {
+        "title": "A feedback link that needs no backend",
+        "detail": "A small 'Something broke? Tell me' link in the footer that opens an email to you. It costs no server, and a student telling you 'my 40 pages crashed on my phone' is worth more than any number in the analytics."
+      },
+      {
+        "title": "A family of private PDF tools later",
+        "detail": "Once you reach your 500 users, the same 'nothing leaves your phone' promise can carry the next tools you hinted at (for example merging PDFs), each on its own page. Earning can wait until then; an optional tip link is the lightest way to start without breaking the no-ads promise."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "About eleven features for 2 to 4 weeks",
+        "detail": "The agreed v1 is complete but full for one person. Build so that each step is shippable: (1) add from gallery, previews in picked order, reorder, remove, one A4 Medium PDF, download; (2) rotate, quality choice, final size, rename, camera; (3) page size, orientation, margins, analytics. If time runs out, ship what is finished rather than cutting quality."
+      },
+      {
+        "title": "Drag to reorder is hard on a phone",
+        "detail": "Touch dragging fights with page scrolling, especially with 50 small thumbnails, and it does not work for keyboard or screen-reader users. Test it early on a real phone; if it feels clumsy, small move-earlier and move-later buttons on each image are a cheap fallback that the technical plan can decide."
+      },
+      {
+        "title": "Memory on cheap phones",
+        "detail": "50 phone photos in one PDF can crash a low-end Android phone even after shrinking. This needs a real-device release test (question below); lowering the cap is better than shipping crashes."
+      },
+      {
+        "title": "Analytics tool cost and wording",
+        "detail": "Some cookie-free analytics tools are paid or must be self-hosted, which would add the server you just ruled out (check this before choosing). Whatever you pick, name it on a short privacy page so the 'nothing leaves your phone' promise stays honest."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "confirm-includes",
+      "topic": "v1 includes",
+      "type": "approve",
+      "text": "v1 includes: add up to 50 JPG, JPEG, PNG or WEBP images from files or the phone camera, each shrunk when added; a clear message for HEIC and other unsupported files; previews in the order picked, new ones at the end; drag to reorder, rotate 90 degrees and remove per image; page size A4, Letter or Fit to image; orientation Auto per page with Portrait or Landscape to force all; margins None, Small or Large; quality High, Medium or Small with Medium as default; rename the file; show the final PDF size; download one PDF; last settings remembered on the device; cookie-free analytics counting visitors and PDFs created; English text kept in one place; works on recent Safari on iPhone, Chrome on Android and current desktop browsers.",
+      "detail": "Built as a static Next.js site with all processing in the browser, as approved in round 004."
+    },
+    {
+      "id": "confirm-excludes",
+      "topic": "v1 excludes",
+      "type": "approve",
+      "text": "v1 does not include: accounts or login, payments, tips or ads, any upload of images to a server, a backend or database, saving images between visits, HEIC conversion, cropping, filters or other editing beyond rotate, sorting by name, languages other than English, support for older browsers, and other PDF tools. Later, not v1: a Share button on phones and working offline after the first visit.",
+      "detail": "Anything here can return after launch as its own decision."
+    },
+    {
+      "id": "confirm-success",
+      "topic": "Success measure",
+      "type": "approve",
+      "text": "Success means: within three months of launch, 500 unique visitors and 100+ PDFs created per week, both read from the cookie-free analytics, with PDF creation working reliably on mobile and desktop.",
+      "detail": "Analytics send only page visits and a 'PDF created' count, never file names, chosen file names or image content."
+    },
+    {
+      "id": "confirm-safeguards",
+      "topic": "Small safeguards",
+      "type": "approve",
+      "text": "Add three small safeguards to v1: a line under the add button saying the photos never leave the device, plus a short privacy page naming the analytics tool; the browser's 'Leave this page?' warning while images are in the list and no PDF has been downloaded; and a pre-filled file name such as 'document-2026-12-02'.",
+      "detail": "Each is a few lines of work. Because only settings are remembered, a tap on Back would otherwise lose every photographed page. Skip puts all three on the Later list."
+    },
+    {
+      "id": "confirm-release-test",
+      "topic": "Release test",
+      "type": "approve",
+      "text": "Before release, a 50-image PDF must be created without crashing on a real iPhone and on a low-end Android phone. If it fails, the image limit is lowered until it passes, rather than shipping crashes.",
+      "detail": "This is the main technical risk of v1, and it can only be checked on real devices."
+    },
+    {
+      "id": "wrong-or-missing",
+      "topic": "Anything else",
+      "type": "text",
+      "text": "What is wrong or missing?",
+      "why": "This is the last chance to correct the scope before the product document and technical plan are written.",
+      "required": false
+    }
+  ]
+}

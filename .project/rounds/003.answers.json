@@ -1,0 +1,29 @@
+{
+  "round": "003",
+  "submittedAt": "2026-12-02T12:45:04.267Z",
+  "answers": {
+    "extras": {
+      "value": [
+        "Take a photo with the camera",
+        "Show the final PDF size",
+        "Rename the file before download"
+      ]
+    },
+    "image-limit": {
+      "value": "Up to 50 images, each shrunk when added"
+    },
+    "page-settings": {
+      "value": "A4, Letter and Fit to image; margins None, Small, Large"
+    },
+    "keep-on-reload": {
+      "value": "Only the last settings"
+    },
+    "money": {
+      "value": "Nothing in v1"
+    },
+    "success-measure": {
+      "value": "500 unique visitors and 100+ PDFs created per week"
+    }
+  },
+  "notes": "Keep the product focused on its core purpose: converting multiple images into a high-quality, reasonably sized PDF.\n\nPrioritize mobile performance, smooth image uploading, reliable PDF generation, and simple navigation. Handle large images efficiently to avoid memory issues on low-end smartphones.\n\nUse a clean, modern, responsive UI. Keep all file processing local to the browser. Never upload or store users' images.\n\nDo not introduce additional features beyond the agreed v1 scope. Build a reliable foundation that can be extended with more PDF utilities in the future."
+}

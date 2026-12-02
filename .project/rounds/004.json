@@ -1,0 +1,155 @@
+{
+  "title": "Close the last open points",
+  "stage": "discovery",
+  "ready": false,
+  "review": {
+    "summary": "ImageToPDF is a free, mobile-first website for students who photograph pages of notes and assignments and need one PDF to submit. Everything happens in the browser: images are never uploaded or stored, there are no accounts, no payments and no ads, and the device only remembers the last settings. In v1 the user adds up to 50 JPG, JPEG, PNG or WEBP images from files or the phone camera (each shrunk on arrival), sees previews, reorders them, rotates or removes single images, picks A4, Letter or Fit to image, margins None, Small or Large, and a quality level (High, Medium, Small), renames the file, sees the final size and downloads one PDF. HEIC photos get a clear message, and cookie-free analytics count visitors and PDFs created. Success after three months is 500 unique visitors and 100+ PDFs created per week.",
+    "ideas": [
+      {
+        "title": "Say the privacy promise on the screen",
+        "detail": "One short line under the add button, such as 'Your photos never leave this phone', plus a short privacy page that names the analytics tool and states that no file data is sent. This is your main difference from ad-heavy converters, so make it visible rather than hidden in a footer."
+      },
+      {
+        "title": "Warn before the page is closed",
+        "detail": "Since only settings are remembered, show the browser's 'Leave this page?' warning while images are in the list and no PDF was downloaded yet. It costs a few lines and saves a student from losing twenty photographed pages by tapping back."
+      },
+      {
+        "title": "A sensible default file name",
+        "detail": "Pre-fill the rename field with something like 'document-2026-12-02' instead of a blank box, so students who skip it still get a findable file, and those who care can type 'Physics assignment 3'."
+      },
+      {
+        "title": "First users through class groups",
+        "detail": "Your first 500 visitors will most likely come from students sharing a link, not from search. Ask a few classmates to use it for a real assignment and share it in their class chat; their feedback on a real phone is worth more than any launch post."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "50 images on a cheap phone is the biggest technical risk",
+        "detail": "Shrinking each photo on arrival helps, but building a 50-page PDF can still run out of memory on a low-end Android phone. Treat 'create a 50-page PDF on the cheapest phone you can borrow' as a release test, and if it fails, lower the cap rather than ship crashes."
+      },
+      {
+        "title": "Analytics must never carry file details",
+        "detail": "The 'PDF created' event should send only a count, never file names, image counts tied to names or the chosen file name. Also check whether the cookie-free analytics tool you pick is free at your traffic level or needs a paid plan or self-hosting (check this)."
+      },
+      {
+        "title": "No plan yet for how people find it",
+        "detail": "500 visitors in three months will not happen on its own for a new site. Decide before launch who you will hand it to first (see idea above); it costs no code, but it decides whether the success measure is reachable."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "orientation",
+      "topic": "Page orientation",
+      "type": "single",
+      "text": "How should page orientation work for A4 and Letter?",
+      "why": "Orientation was in your first list but not yet decided, and it changes how every page is laid out.",
+      "options": [
+        {
+          "label": "Auto per page, with Portrait or Landscape to force all",
+          "detail": "Each page follows the shape of its image by default, so a sideways photo is not squeezed; a three-way switch lets the user force one orientation.",
+          "recommended": true
+        },
+        {
+          "label": "One setting for all pages: Portrait or Landscape",
+          "detail": "Simplest, but a landscape photo in a portrait document gets small with large white bands."
+        },
+        {
+          "label": "Always portrait",
+          "detail": "No setting at all; users rotate images instead. Fewer choices, less flexible."
+        }
+      ]
+    },
+    {
+      "id": "default-quality",
+      "topic": "Default quality",
+      "type": "single",
+      "text": "Which quality level is selected when a student first opens the site?",
+      "why": "Most people never change the default, so it decides the typical PDF size and whether school portals accept it.",
+      "options": [
+        {
+          "label": "Medium",
+          "detail": "Text in photographed pages stays sharp and a typical assignment stays a few megabytes, which suits upload portals with size limits.",
+          "recommended": true
+        },
+        {
+          "label": "High",
+          "detail": "Best looking, but PDFs from phone photos get large and may be rejected by portals."
+        },
+        {
+          "label": "Small",
+          "detail": "Always uploads, but handwriting can become hard to read."
+        }
+      ]
+    },
+    {
+      "id": "static-site",
+      "topic": "No backend",
+      "type": "approve",
+      "text": "v1 is a static website with no backend server and no database, on free static hosting. The default Express and MongoDB from the project kit are not used.",
+      "detail": "Follows from 'only in the browser, no server' and 'only the last settings'. It removes server cost and the risk of ever receiving a user's file. The technical plan will name the exact hosting."
+    },
+    {
+      "id": "initial-order",
+      "topic": "Starting order",
+      "type": "single",
+      "text": "In what order do newly added images appear before the user reorders them?",
+      "why": "If the starting order is usually right, most students never need to drag anything on a small screen.",
+      "options": [
+        {
+          "label": "In the order they were picked, new ones added at the end",
+          "detail": "Predictable: camera shots land in the order taken, gallery picks in the order chosen. Nothing extra to build.",
+          "recommended": true
+        },
+        {
+          "label": "Sorted by file name",
+          "detail": "Helps with scanned files named page1, page2, but phone galleries do not always pick in name order, so results can surprise."
+        },
+        {
+          "label": "Picked order plus a 'Sort by name' button",
+          "detail": "Covers both cases, at the cost of one more button."
+        }
+      ]
+    },
+    {
+      "id": "browsers",
+      "topic": "Supported browsers",
+      "type": "single",
+      "text": "Which browsers and phones must v1 work on?",
+      "why": "This is the test list for release, and older browsers add workarounds and testing time.",
+      "options": [
+        {
+          "label": "Recent versions of Safari on iPhone, Chrome on Android, and current desktop browsers",
+          "detail": "Covers most students' phones with a testable list. Very old phones get a short 'please update your browser' message.",
+          "recommended": true
+        },
+        {
+          "label": "Also phones several years old",
+          "detail": "Reaches more people, but older browsers lack features for camera input and image handling, so expect extra work."
+        },
+        {
+          "label": "Chrome only for v1",
+          "detail": "Fastest to test, but leaves out every iPhone user."
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "topic": "Language",
+      "type": "single",
+      "text": "Which language does the site use in v1?",
+      "why": "A second language doubles the text to write and check, and affects how the text is stored in the code.",
+      "options": [
+        {
+          "label": "English only, all text kept in one place",
+          "detail": "Smallest v1; adding a language later means translating one file, not hunting through the code.",
+          "recommended": true
+        },
+        {
+          "label": "English plus one more language",
+          "detail": "Reaches students who prefer another language, but every message, error and the privacy page must be written twice. Name the language in a note."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "title": "v1 boundary, data and money",
+  "stage": "discovery",
+  "ready": false,
+  "review": {
+    "summary": "ImageToPDF is a free, mobile-first website for students who photograph pages of notes and assignments with their phone and need one PDF to submit. Everything happens in the browser: no server receives the images, nothing is stored, and there are no accounts or payments. In v1 the user adds JPG, JPEG, PNG or WEBP images, sees previews, reorders them, rotates or removes single images, picks page size, orientation, margins and a quality level (High, Medium, Small), then downloads one PDF. HEIC photos get a clear message instead of being converted, and cookie-free analytics count visits and PDFs created. The code should be organised so more PDF tools can be added later.",
+    "ideas": [
+      {
+        "title": "Share the PDF straight from the phone",
+        "detail": "On phones, a 'Share' button next to 'Download' can hand the PDF directly to WhatsApp, email or a class app through the phone's own share sheet. Students often lose downloaded files in the Files app, so this may matter more than the download itself."
+      },
+      {
+        "title": "One page per tool, built for search",
+        "detail": "Put this tool at its own address (for example /image-to-pdf) with a page title like 'Photos to PDF on your phone, nothing uploaded'. Later tools you add get their own pages, which keeps the code split cleanly and gives search engines one clear page per task."
+      },
+      {
+        "title": "Fit the page to the photo",
+        "detail": "For photographed pages, a 'Fit to image' page size makes each PDF page the shape of the photo, with no white bands. It is often what students actually want, and it is cheaper than a crop tool."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "v1 is already about ten features",
+        "detail": "Upload, previews, reorder, rotate, remove, page size, orientation, margins, quality and download, plus the HEIC message and analytics, is a full 2 to 4 weeks for one person. Build in this order and ship after step one if time runs short: (1) add images, list with move up and down, rotate, remove, one A4 PDF, download; (2) quality choice and final size; (3) page size, orientation and margins."
+      },
+      {
+        "title": "The default stack does not fit this product",
+        "detail": "The project defaults include Express and MongoDB, but with no server and no stored data this product needs neither. The technical plan should state a static site (for example a Next.js static export) on free static hosting, so you do not build and pay for a backend you will never use."
+      },
+      {
+        "title": "Phones can reload the page and lose the list",
+        "detail": "On phones, switching to the camera or another app can make the browser reload the tab when memory is low, and the student loses every image they added. Decide below whether v1 accepts that or keeps the list on the device, and test it on a real iPhone and a low-end Android phone."
+      },
+      {
+        "title": "'Regular users' cannot be counted exactly",
+        "detail": "Cookie-free analytics do not recognise a person on their second visit, so '100 regular users' can only be estimated. Pick a measure you can actually read from the numbers (question below), or the three-month review will be guesswork."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "extras",
+      "topic": "Small extras",
+      "type": "multi",
+      "text": "Which of these small extras belong in v1? Anything you do not tick goes on the 'Later' list.",
+      "why": "Each one is cheap alone, but together they decide whether v1 fits in 2 to 4 weeks.",
+      "options": [
+        {
+          "label": "Take a photo with the camera",
+          "detail": "An 'Add from camera' button on phones. Little work and fits your main user.",
+          "recommended": true
+        },
+        {
+          "label": "Show the final PDF size",
+          "detail": "Shows 'about 3.2 MB' after creating the PDF, so the student can switch quality if a portal rejects it.",
+          "recommended": true
+        },
+        {
+          "label": "Rename the file before download",
+          "detail": "A name field instead of a generic file name. A small text box.",
+          "recommended": true
+        },
+        {
+          "label": "Share button on phones",
+          "detail": "Sends the PDF to other apps through the phone's share sheet. Not every browser supports it, so download stays as well."
+        },
+        {
+          "label": "Works offline after the first visit",
+          "detail": "Proves the privacy promise, but caching the app correctly takes real testing time. Better after v1."
+        }
+      ]
+    },
+    {
+      "id": "image-limit",
+      "topic": "Image limit",
+      "type": "single",
+      "text": "How many images can one PDF hold in v1?",
+      "why": "A fixed cap protects cheap phones from running out of memory and tells you what to test against.",
+      "options": [
+        {
+          "label": "Up to 20 images",
+          "detail": "Safest on low-end phones, but a long assignment may not fit."
+        },
+        {
+          "label": "Up to 50 images, each shrunk when added",
+          "detail": "Covers almost any assignment. Each photo is resized to a sensible maximum on arrival, so memory stays manageable.",
+          "recommended": true
+        },
+        {
+          "label": "No cap, show a warning past 50",
+          "detail": "Most flexible, but some phones will crash and you cannot promise it works."
+        }
+      ]
+    },
+    {
+      "id": "page-settings",
+      "topic": "Page settings",
+      "type": "single",
+      "text": "Which page sizes and margins should v1 offer?",
+      "why": "Every size and margin is a combination to test with portrait, landscape and rotated images.",
+      "options": [
+        {
+          "label": "A4, Letter and Fit to image; margins None, Small, Large",
+          "detail": "Covers school forms in most countries plus photographed pages, with three margin presets instead of a number field. Default A4, no margin.",
+          "recommended": true
+        },
+        {
+          "label": "A4 only; margins None or Small",
+          "detail": "Smallest to build, but users who need Letter cannot use it."
+        },
+        {
+          "label": "Many sizes (A3, A5, Legal and more) and custom margins",
+          "detail": "Looks complete, but adds testing and clutter on a phone screen."
+        }
+      ]
+    },
+    {
+      "id": "keep-on-reload",
+      "topic": "Data on device",
+      "type": "single",
+      "text": "What should the site remember on the user's device?",
+      "why": "This is the only data the product keeps, and it decides whether a page reload wipes the student's work.",
+      "options": [
+        {
+          "label": "Nothing at all",
+          "detail": "Simplest and the strongest privacy story, but a reload loses all images and settings."
+        },
+        {
+          "label": "Only the last settings",
+          "detail": "Page size, margins and quality are remembered; images are never saved anywhere. Matches your 'never store user files' rule.",
+          "recommended": true
+        },
+        {
+          "label": "Settings and the image list, until download",
+          "detail": "Survives a reload, but images are saved in the browser's storage on the device, and you must clear them and explain this to users."
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "topic": "Earning money",
+      "type": "single",
+      "text": "Should v1 earn anything?",
+      "why": "Ads or a tip link change the page layout, the privacy wording and what third parties load on the page.",
+      "options": [
+        {
+          "label": "Nothing in v1",
+          "detail": "Keeps the 'no ads' promise clean and the scope small. Revisit once you reach 500 users.",
+          "recommended": true
+        },
+        {
+          "label": "A small optional tip link",
+          "detail": "A link to an outside tip page. No payment code, but one more thing on the screen."
+        },
+        {
+          "label": "Light ads",
+          "detail": "Earns a little, but ad scripts slow the page and undercut the reason people would choose you."
+        }
+      ]
+    },
+    {
+      "id": "success-measure",
+      "topic": "Success measure",
+      "type": "single",
+      "text": "Which number will you use to judge 'regular use' after three months?",
+      "why": "Without accounts or cookies you need a measure the analytics can actually show.",
+      "options": [
+        {
+          "label": "500 unique visitors and 100+ PDFs created per week",
+          "detail": "Both numbers come straight from cookie-free analytics, and weekly PDFs show real repeated use.",
+          "recommended": true
+        },
+        {
+          "label": "The analytics tool's returning-visitor estimate",
+          "detail": "Closer to your wording, but rough, and not every cookie-free tool offers it (check this)."
+        },
+        {
+          "label": "Add a one-tap 'Was this useful?' after download",
+          "detail": "Gives a direct signal, but it is one more element and one more event to build."
+        }
+      ]
+    }
+  ]
+}

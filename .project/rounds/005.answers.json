@@ -1,0 +1,25 @@
+{
+  "round": "005",
+  "submittedAt": "2026-12-02T12:48:52.150Z",
+  "answers": {
+    "confirm-includes": {
+      "value": true
+    },
+    "confirm-excludes": {
+      "value": true
+    },
+    "confirm-success": {
+      "value": true
+    },
+    "confirm-safeguards": {
+      "value": true
+    },
+    "confirm-release-test": {
+      "value": true
+    },
+    "wrong-or-missing": {
+      "value": ""
+    }
+  },
+  "notes": "Nothing major to add. The current scope is approved.\n\nA few implementation priorities:\n- Make the interface clean, modern, minimal, and mobile-first.\n- Keep the upload-to-download workflow straightforward, with as few steps as possible.\n- Show clear validation errors, loading indicators, and conversion success states.\n- Ensure image orientation and PDF page dimensions are handled correctly.\n- Prevent accidental data loss when users navigate away.\n- Test PDF readability and file size across all three quality levels.\n- Test the 50-image limit on real low-end devices before release.\n- Keep the code modular and easy to extend with future PDF utilities.\n\nDo not expand the v1 scope during development. Any new feature suggestions should go into the Later list unless they are necessary for reliability or correctness."
+}

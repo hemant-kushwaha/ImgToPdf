@@ -1,0 +1,179 @@
+{
+  "title": "Users, flows and v1 core",
+  "stage": "discovery",
+  "ready": false,
+  "review": {
+    "summary": "ImageToPDF is a free, no-sign-up website that turns several images into one PDF, and it works on both phones and desktops. It is for students, office workers and everyday users who need a single PDF for an assignment, an application or a form, and who are tired of converter sites full of ads, limits and privacy worries. v1 does six things: upload JPG, JPEG, PNG and WEBP images, preview them, reorder them by dragging, set page size, orientation and margins, convert them into one PDF, and download it. There are no accounts, payments or cloud storage, and the images should stay on the user's device. I read your 'Anyone on the internet' answer as 'anyone can use it without signing in', not as public sign-up. Correct me if that is wrong.",
+    "ideas": [
+      {
+        "title": "Take photos straight from the camera",
+        "detail": "On a phone, an 'Add from camera' button lets a student photograph each page of a handwritten assignment and add it to the list without leaving the site. It costs little to build and fits your main users."
+      },
+      {
+        "title": "Show the PDF size before download",
+        "detail": "Application and form portals often reject files over a set size. If the page shows the final size (for example 'about 3.2 MB') and lets the user rename the file before downloading, it answers the question people actually have."
+      },
+      {
+        "title": "Make the privacy promise easy to check",
+        "detail": "If everything runs in the browser, the site can keep working after the first load with no internet connection. A line like 'Turn on airplane mode and try it: your files never leave your device' proves the promise in a way most converter sites cannot."
+      },
+      {
+        "title": "Find the first users where deadlines are",
+        "detail": "Share the link in student and class group chats around assignment and application deadlines, with one line: 'No sign-up, no upload, no watermark.' Getting your first 500 visitors this way is likely faster than waiting for search traffic."
+      }
+    ],
+    "concerns": [
+      {
+        "title": "Phone photos are heavy",
+        "detail": "Twenty full-size phone photos can crash the browser on a cheap phone and produce a PDF that is far too big for most forms. Shrink each image to a sensible maximum size when it is added, set a cap on how many images one PDF can hold, and test on a low-end Android phone early."
+      },
+      {
+        "title": "Dragging to reorder is unreliable on touch screens",
+        "detail": "Long-press dragging often fights with page scrolling on iOS Safari and Android Chrome. Add a visible drag handle plus 'move up' and 'move down' buttons as a fallback, and test on real devices, not only in desktop dev tools."
+      },
+      {
+        "title": "Sideways and iPhone photos",
+        "detail": "Phone photos often store their rotation separately from the pixels, so a naive converter puts pages in the PDF sideways. iPhones also save photos as HEIC, which is not on your format list. v1 must apply photo rotation correctly, and you need to decide what to do about HEIC (question below)."
+      },
+      {
+        "title": "Why people would pick this one",
+        "detail": "Free converter sites are common, and phones already have built-in ways to make PDFs, such as print-to-PDF and scanner features (check this). Without accounts you also cannot count 'regular users' exactly, only estimate them. The success target depends on a clear reason to choose you (speed, privacy, no ads) and on a simple way to count visits and conversions."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "primary-user",
+      "topic": "First user",
+      "type": "single",
+      "text": "Which person and moment should the first screen be designed for?",
+      "why": "Phone-first and desktop-first lead to a different layout, a different add-images button and a different way to reorder.",
+      "options": [
+        {
+          "label": "Student on a phone, photographing pages",
+          "detail": "Big touch targets, camera button, list layout. Desktop still works but is not the focus.",
+          "recommended": true
+        },
+        {
+          "label": "Office worker on a desktop with scans",
+          "detail": "Drag-and-drop from folders, grid of thumbnails. Phone layout is a smaller version."
+        },
+        {
+          "label": "Both equally",
+          "detail": "Two layouts to design and test properly, which takes more of your 2 to 4 weeks."
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "topic": "Where conversion runs",
+      "type": "single",
+      "text": "Where should the images be turned into a PDF?",
+      "why": "This decides whether there is a server at all, and whether your privacy promise can be absolute.",
+      "options": [
+        {
+          "label": "Only in the browser, no server",
+          "detail": "Files never leave the device, costs nothing to host, no database needed. Limited by the phone's memory.",
+          "recommended": true
+        },
+        {
+          "label": "On a server",
+          "detail": "Handles huge batches, but you receive users' files, pay for hosting and must handle storage, deletion and abuse."
+        },
+        {
+          "label": "Browser first, server for very large jobs",
+          "detail": "Most flexible, but two code paths and the privacy promise has an exception."
+        }
+      ]
+    },
+    {
+      "id": "file-size",
+      "topic": "PDF size",
+      "type": "single",
+      "text": "How should v1 handle the size of the final PDF?",
+      "why": "Your users upload to forms and portals that often reject large files.",
+      "options": [
+        {
+          "label": "Keep original quality",
+          "detail": "Simplest, but PDFs from phone photos will often be too big."
+        },
+        {
+          "label": "Quality choice: High, Medium, Small",
+          "detail": "One extra setting, and the user sees the resulting size. Covers most form limits.",
+          "recommended": true
+        },
+        {
+          "label": "Target size, for example 'under 2 MB'",
+          "detail": "Most useful for forms, but needs repeated compression and is harder to get right."
+        }
+      ]
+    },
+    {
+      "id": "image-actions",
+      "topic": "Per-image actions",
+      "type": "multi",
+      "text": "Besides reordering, what can the user do to a single image in v1?",
+      "why": "Each action is a button, a code path and a set of tests. Choose only what blocks a real task.",
+      "options": [
+        {
+          "label": "Remove an image",
+          "detail": "Needed to fix a wrong pick without starting over.",
+          "recommended": true
+        },
+        {
+          "label": "Rotate 90 degrees",
+          "detail": "Fixes a sideways scan in one tap. Cheap to build.",
+          "recommended": true
+        },
+        {
+          "label": "Crop",
+          "detail": "Useful for page photos, but a crop tool on a phone is a few days of work."
+        },
+        {
+          "label": "Black-and-white document look",
+          "detail": "Makes photos of pages look scanned and shrinks the file. A nice extra, can wait."
+        }
+      ]
+    },
+    {
+      "id": "heic",
+      "topic": "iPhone photos",
+      "type": "single",
+      "text": "Should v1 accept HEIC images, the default photo format on iPhones?",
+      "why": "Some iPhone users will pick photos the site cannot read, and the browser cannot decode HEIC by itself in most cases.",
+      "options": [
+        {
+          "label": "Yes, convert HEIC in the browser",
+          "detail": "Works for iPhone users, but adds a large library and slows the first load."
+        },
+        {
+          "label": "No, show a clear message",
+          "detail": "Keeps v1 small. Many iPhones convert to JPG when you pick from the browser, so the gap may be small (check this on a real iPhone).",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "measure",
+      "topic": "Measuring use",
+      "type": "single",
+      "text": "How will you know whether 500 people tried it and 100 came back?",
+      "why": "Without accounts, someone has to count visits and conversions, and that choice affects your privacy promise.",
+      "options": [
+        {
+          "label": "Privacy-friendly, cookie-free analytics",
+          "detail": "Counts visits and 'PDF created' events without tracking people. Return visits are an estimate only.",
+          "recommended": true
+        },
+        {
+          "label": "Full analytics with cookies",
+          "detail": "Better numbers for returning users, but needs a cookie banner and weakens the privacy pitch."
+        },
+        {
+          "label": "No analytics",
+          "detail": "Purest privacy, but you cannot check the success target."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "round": "002",
+  "submittedAt": "2026-12-02T12:37:00.804Z",
+  "answers": {
+    "primary-user": {
+      "value": "Student on a phone, photographing pages"
+    },
+    "processing": {
+      "value": "Only in the browser, no server"
+    },
+    "file-size": {
+      "value": "Quality choice: High, Medium, Small"
+    },
+    "image-actions": {
+      "value": [
+        "Remove an image",
+        "Rotate 90 degrees"
+      ]
+    },
+    "heic": {
+      "value": "No, show a clear message"
+    },
+    "measure": {
+      "value": "Privacy-friendly, cookie-free analytics"
+    }
+  },
+  "notes": "Keep the product minimal, fast, and mobile-first. Prioritize a smooth experience for students converting photos of notes, assignments, and documents into PDFs.\n\nFocus on easy image uploading, previews, reordering, rotation, removal, quality selection, and downloading the final PDF.\n\nAll conversion and image processing should happen locally in the browser. Never upload or store user files.\n\nAvoid unnecessary features, login systems, payments, and complicated workflows. Build a polished and reliable v1 that works well on both mobile and desktop, with clean and maintainable code that allows additional PDF tools to be added later."
+}
