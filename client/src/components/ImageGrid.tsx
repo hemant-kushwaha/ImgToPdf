@@ -5,9 +5,10 @@ import { text } from "@/text/en";
 type Props = {
   images: PreparedImage[];
   onRemove: (id: string) => void;
+  disabled?: boolean;
 };
 
-export function ImageGrid({ images, onRemove }: Props) {
+export function ImageGrid({ images, onRemove, disabled = false }: Props) {
   if (images.length === 0) return null;
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -30,8 +31,9 @@ export function ImageGrid({ images, onRemove }: Props) {
           <button
             type="button"
             onClick={() => onRemove(image.id)}
+            disabled={disabled}
             aria-label={text.grid.removePage(index + 1)}
-            className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-white text-lg font-bold text-gray-900 shadow"
+            className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-white text-lg font-bold text-gray-900 shadow disabled:cursor-not-allowed disabled:opacity-50"
           >
             ×
           </button>
