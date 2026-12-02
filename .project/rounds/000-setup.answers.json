@@ -1,0 +1,52 @@
+{
+  "round": "000-setup",
+  "submittedAt": "2026-12-02T12:11:36.253Z",
+  "answers": {
+    "perm-env": {
+      "value": true
+    },
+    "perm-ask": {
+      "value": true
+    },
+    "hook-guard": {
+      "value": true
+    },
+    "hook-format": {
+      "value": true
+    },
+    "hook-typecheck": {
+      "value": true
+    },
+    "hook-team-log": {
+      "value": true
+    },
+    "skills-core": {
+      "value": true
+    },
+    "team-agents": {
+      "value": true
+    },
+    "mcp-mongodb": {
+      "value": false
+    },
+    "plugin-frontend-design": {
+      "value": true
+    },
+    "plugin-typescript-lsp": {
+      "value": true
+    },
+    "plugin-context7": {
+      "value": false
+    },
+    "plugin-playwright": {
+      "value": false
+    },
+    "cli-gh": {
+      "value": true
+    },
+    "plugin-github": {
+      "value": false
+    }
+  },
+  "notes": ""
+}

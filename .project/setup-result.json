@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-02T12:11:37.864Z",
+  "applied": [
+    "perm-env",
+    "perm-ask",
+    "hook-guard",
+    "hook-format",
+    "hook-typecheck",
+    "hook-team-log",
+    "skills-core",
+    "team-agents",
+    "plugin-frontend-design",
+    "plugin-typescript-lsp",
+    "cli-gh"
+  ],
+  "skipped": [
+    "mcp-mongodb",
+    "plugin-context7",
+    "plugin-playwright",
+    "plugin-github"
+  ],
+  "commands": [
+    "claude plugin install frontend-design@claude-plugins-official",
+    "npm install -g typescript-language-server typescript",
+    "claude plugin install typescript-lsp@claude-plugins-official",
+    "gh auth login   # install gh first if needed: https://cli.github.com"
+  ],
+  "notes": []
+}
