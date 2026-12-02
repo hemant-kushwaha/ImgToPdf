@@ -7,6 +7,7 @@ export default function Home() {
       <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
         {text.home.title}
       </h1>
+      <p className="text-lg text-gray-600">{text.home.tagline}</p>
       <ImageWorkspace />
     </main>
   );

@@ -11,6 +11,11 @@ describe("Home", () => {
     );
   });
 
+  it("shows the tagline from en.ts", () => {
+    render(<Home />);
+    expect(screen.getByText(text.home.tagline)).toBeInTheDocument();
+  });
+
   it("shows the add buttons and the privacy line", () => {
     render(<Home />);
     expect(screen.getByText(text.add.addImages)).toBeInTheDocument();
