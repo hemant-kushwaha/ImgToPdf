@@ -45,7 +45,7 @@
     "depends_on": [
       "M3"
     ],
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "M5",

@@ -1,7 +1,12 @@
-export type PageSize = "a4";
-export type Orientation = "auto";
-export type Margin = "none";
-export type Quality = "high" | "medium" | "small";
+export const PAGE_SIZES = ["a4", "letter", "fit"] as const;
+export const ORIENTATIONS = ["auto", "portrait", "landscape"] as const;
+export const MARGINS = ["none", "small", "large"] as const;
+export const QUALITIES = ["high", "medium", "small"] as const;
+
+export type PageSize = (typeof PAGE_SIZES)[number];
+export type Orientation = (typeof ORIENTATIONS)[number];
+export type Margin = (typeof MARGINS)[number];
+export type Quality = (typeof QUALITIES)[number];
 
 export type PdfSettings = {
   pageSize: PageSize;
