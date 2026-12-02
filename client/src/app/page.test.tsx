@@ -10,4 +10,11 @@ describe("Home", () => {
       text.home.title,
     );
   });
+
+  it("shows the add buttons and the privacy line", () => {
+    render(<Home />);
+    expect(screen.getByText(text.add.addImages)).toBeInTheDocument();
+    expect(screen.getByText(text.add.takePhoto)).toBeInTheDocument();
+    expect(screen.getByText(text.add.privacy)).toBeInTheDocument();
+  });
 });
