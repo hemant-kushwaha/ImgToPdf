@@ -1,13 +1,12 @@
-# [Project name]
+# ImageToPDF
 
 Started from the project kit. Product scope: `docs/product/PRODUCT.md`. Technical plan: `docs/product/PLAN.md`. Every decision, with its reason: `.project/decisions.jsonl`. Read the part you need before you plan work. Do not re-decide what the log already decided.
 
 ## Commands
 
-The milestone M0 fills this in. Until then there is no check command.
-
-- check: `[not set yet]`
-- dev: `[not set yet]`
+- check: `npm run check`
+- dev: `npm run dev`
+- build: `npm run build` (static files in `client/out/`)
 
 ## Rules
 
