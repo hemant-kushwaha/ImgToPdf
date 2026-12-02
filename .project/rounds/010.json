@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M2: Create and download a PDF",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M2 Create and download a PDF. CONTRACT: none, there is no HTTP API (static site). Module contracts: buildPdf(images, settings, onProgress) returns a PDF Blob and rejects on an empty list or any error; layoutPage places one image on an A4 page (portrait or landscape by the image's shape, centred, shape kept); encodePage shrinks one image to the chosen quality and returns JPEG bytes; createWriter wraps pdf-lib, which is loaded only when Create is tapped; defaultFileName, cleanFileName and formatBytes handle the file name and size text; useCreatePdf is the hook that runs a build and keeps the download link. STEPS: 1) install pdf-lib; 2) lib/pdf/options.ts with settings types, defaults (A4, auto orientation, no margin, Medium quality) and one table of quality presets (High 2400 px / 0.85, Medium 1600 px / 0.75, Small 1200 px / 0.6); 3) layout.ts; 4) encode.ts with one reused canvas, released after the build; 5) writer.ts, the only file that touches pdf-lib; 6) build.ts, one page at a time so phone memory stays low; 7) a tiny test JPEG; 8) filename.ts (document-YYYY-MM-DD, forbidden characters removed, .pdf added); 9) formatBytes.ts; 10) new strings in en.ts; 11) state/create.ts reducer; 12) useCreatePdf hook that revokes old download URLs; 13) CreatePanel with a file name field, a Create button, 'Building page n of m', the final file size and a Download link, or a clear error with the hint 'Try Small quality or fewer images'; 14) ImageGrid can disable its remove buttons while building; 15) ImageWorkspace wires it together and hides the old result when pictures are added or removed. DEPENDENCIES: pdf-lib@^1.17.1 in client/ (it is already in the PLAN.md stack; Go here is your approval to install it, as D-002 requires). TESTS: layout (portrait, landscape, square, tall, exact A4 ratio), encode with a stubbed canvas (size, no upscale, quality, bitmap closed, canvas reused and released), writer and build with the real pdf-lib (page count and sizes, progress order, one page at a time, error and release, empty list), a source guard that only writer.ts mentions pdf-lib, filename, formatBytes, the create reducer, and component tests for the whole Create flow (progress, disabled controls while building, success with size and download link, failure, result cleared on edit, URL revoked). RISKS: M2 narrows the settings to A4, Auto and no margin, and rotation is ignored until M3; M4 widens them (to be logged as decisions). That pdf-lib stays out of the first page load is only guarded by a source test, so check by hand after a build. Real PDF quality and size cannot be tested in jsdom and are checked by hand now and on phones in M6."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is installed or written until you choose Go. Go also approves installing pdf-lib.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written and installs pdf-lib.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M2-create-download-pdf stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}

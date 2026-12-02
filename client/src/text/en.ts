@@ -19,6 +19,16 @@ export const text = {
     page: (n: number) => `Page ${n}`,
     removePage: (n: number) => `Remove page ${n}`,
   },
+  create: {
+    fileNameLabel: "File name",
+    createButton: "Create PDF",
+    building: (n: number, m: number) => `Building page ${n} of ${m}`,
+    readyHeading: "Your PDF is ready",
+    size: (s: string) => `Size: ${s}`,
+    download: "Download PDF",
+    error: "The PDF could not be created.",
+    errorHint: "Try Small quality or fewer images",
+  },
   messages: {
     heic: (fileName: string) =>
       `${fileName} is a HEIC photo, which this app cannot read yet. Change your camera to save JPEG, or share it as JPEG, then add it again.`,
