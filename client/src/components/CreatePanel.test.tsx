@@ -369,6 +369,61 @@ describe("CreatePanel inside ImageWorkspace", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
   });
 
+  describe("leave warning", () => {
+    function unloadPrevented(): boolean {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+
+    async function downloadedPdf() {
+      mockBuild.mockResolvedValue(new Blob(["pdf"]));
+      render(<ImageWorkspace />);
+      await addImages("a.jpg", "b.jpg");
+      fireEvent.click(createButton());
+      const link = await screen.findByRole("link", {
+        name: text.create.download,
+      });
+      // jsdom cannot navigate to a download; keep the click from trying.
+      link.addEventListener("click", (event) => event.preventDefault());
+      return link;
+    }
+
+    it("does not warn with no images", () => {
+      render(<ImageWorkspace />);
+      expect(unloadPrevented()).toBe(false);
+    });
+
+    it("warns once images are added", async () => {
+      render(<ImageWorkspace />);
+      await addImages("a.jpg");
+      expect(unloadPrevented()).toBe(true);
+    });
+
+    it("stops warning after the PDF is downloaded", async () => {
+      const link = await downloadedPdf();
+      expect(unloadPrevented()).toBe(true);
+      fireEvent.click(link);
+      expect(unloadPrevented()).toBe(false);
+    });
+
+    it("warns again after a page is rotated", async () => {
+      const link = await downloadedPdf();
+      fireEvent.click(link);
+      expect(unloadPrevented()).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Rotate page 1" }));
+      expect(unloadPrevented()).toBe(true);
+    });
+
+    it("warns again after a page is removed", async () => {
+      const link = await downloadedPdf();
+      fireEvent.click(link);
+      expect(unloadPrevented()).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Remove page 1" }));
+      expect(unloadPrevented()).toBe(true);
+    });
+  });
+
   it("discards a result that finishes after unmount", async () => {
     const builds = deferBuild();
     const { unmount } = render(<ImageWorkspace />);

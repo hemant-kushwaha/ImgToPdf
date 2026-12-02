@@ -10,6 +10,9 @@ export type ImageListState = {
   images: PreparedImage[];
   adding: { done: number; total: number } | null;
   messages: AddMessage[];
+  // True once the current list has been downloaded as a PDF. Any change to the
+  // list sets it back to false.
+  downloaded: boolean;
 };
 
 export type ImageAction =
@@ -20,13 +23,19 @@ export type ImageAction =
   | { type: "limitReached"; refused: number }
   | { type: "removed"; id: string }
   | { type: "moved"; id: string; to: number }
-  | { type: "rotated"; id: string };
+  | { type: "rotated"; id: string }
+  | { type: "downloaded" };
 
 export const initialImageState: ImageListState = {
   images: [],
   adding: null,
   messages: [],
+  downloaded: false,
 };
+
+export function shouldWarnBeforeLeave(state: ImageListState): boolean {
+  return state.images.length > 0 && !state.downloaded;
+}
 
 export function nextRotation(r: Rotation): Rotation {
   switch (r) {
@@ -88,6 +97,7 @@ export function imagesReducer(
         ...state,
         images: [...state.images, action.image],
         adding: progress(state.adding),
+        downloaded: false,
       };
     }
     case "rejected":
@@ -109,6 +119,7 @@ export function imagesReducer(
       return {
         ...state,
         images: state.images.filter((image) => image.id !== action.id),
+        downloaded: false,
       };
     }
     case "moved": {
@@ -118,7 +129,7 @@ export function imagesReducer(
       if (to === from) return state;
       const images = state.images.filter((image) => image.id !== action.id);
       images.splice(to, 0, state.images[from]);
-      return { ...state, images };
+      return { ...state, images, downloaded: false };
     }
     case "rotated": {
       if (!state.images.some((image) => image.id === action.id)) return state;
@@ -129,7 +140,10 @@ export function imagesReducer(
             ? { ...image, rotation: nextRotation(image.rotation) }
             : image,
         ),
+        downloaded: false,
       };
     }
+    case "downloaded":
+      return { ...state, downloaded: true };
   }
 }

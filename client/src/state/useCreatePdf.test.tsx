@@ -1,9 +1,16 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { trackPdfCreated } from "@/lib/analytics";
 import type { PreparedImage } from "@/lib/image/prepare";
 import { BuildCancelledError, buildPdf } from "@/lib/pdf/build";
 import { DEFAULT_PDF_SETTINGS, type PdfSettings } from "@/lib/pdf/options";
 import { useCreatePdf } from "./useCreatePdf";
+
+vi.mock("@/lib/analytics", () => ({
+  trackPdfCreated: vi.fn(),
+}));
+
+const mockTrack = vi.mocked(trackPdfCreated);
 
 vi.mock("@/lib/pdf/build", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/pdf/build")>()),
@@ -45,6 +52,7 @@ const revokeObjectURL = vi.fn();
 
 beforeEach(() => {
   mockBuild.mockReset();
+  mockTrack.mockReset();
   createObjectURL.mockReset();
   createObjectURL.mockImplementation(() => "blob:pdf");
   revokeObjectURL.mockReset();
@@ -116,6 +124,68 @@ describe("useCreatePdf cancellation", () => {
 
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(result.current.state.status).toBe("idle");
+  });
+
+  it("counts a created PDF once on success", async () => {
+    mockBuild.mockResolvedValue(new Blob(["pdf"]));
+    const { result } = renderHook(() => useCreatePdf());
+
+    await act(async () => {
+      await result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
+    });
+
+    expect(result.current.state.status).toBe("ready");
+    expect(mockTrack).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not count a build that fails", async () => {
+    mockBuild.mockRejectedValue(new Error("boom"));
+    const { result } = renderHook(() => useCreatePdf());
+
+    await act(async () => {
+      await result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
+    });
+
+    expect(result.current.state.status).toBe("error");
+    expect(mockTrack).not.toHaveBeenCalled();
+  });
+
+  it("does not count a cleared build that later resolves", async () => {
+    const builds = deferBuild();
+    const { result } = renderHook(() => useCreatePdf());
+
+    let created: Promise<void> = Promise.resolve();
+    act(() => {
+      created = result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
+    });
+    await waitFor(() => expect(builds).toHaveLength(1));
+
+    act(() => result.current.clear());
+    await act(async () => {
+      builds[0].resolve(new Blob(["pdf"]));
+      await created;
+    });
+
+    expect(mockTrack).not.toHaveBeenCalled();
+  });
+
+  it("does not count a cancelled build or one that finishes after unmount", async () => {
+    const builds = deferBuild();
+    const { result, unmount } = renderHook(() => useCreatePdf());
+
+    let created: Promise<void> = Promise.resolve();
+    act(() => {
+      created = result.current.create(IMAGES, "doc", DEFAULT_PDF_SETTINGS);
+    });
+    await waitFor(() => expect(builds).toHaveLength(1));
+
+    unmount();
+    await act(async () => {
+      builds[0].reject(new BuildCancelledError());
+      await created;
+    });
+
+    expect(mockTrack).not.toHaveBeenCalled();
   });
 
   it("passes the settings given to create to buildPdf unchanged", async () => {

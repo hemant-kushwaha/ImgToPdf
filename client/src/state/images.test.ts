@@ -7,6 +7,7 @@ import {
   initialImageState,
   nextRotation,
   roomLeft,
+  shouldWarnBeforeLeave,
   type ImageAction,
   type ImageListState,
 } from "./images";
@@ -215,6 +216,67 @@ describe("imagesReducer", () => {
       expect(dropTarget(list, "b", "b")).toBeNull();
       expect(dropTarget(list, "a", "zzz")).toBeNull();
       expect(dropTarget(list, "zzz", "a")).toBeNull();
+    });
+  });
+
+  describe("downloaded", () => {
+    const downloadedTwo = () =>
+      run([
+        { type: "added", image: image("a") },
+        { type: "added", image: image("b") },
+        { type: "downloaded" },
+      ]);
+
+    it("starts false and the downloaded action sets it to true", () => {
+      expect(initialImageState.downloaded).toBe(false);
+      expect(imagesReducer(initialImageState, { type: "downloaded" })).toEqual({
+        ...initialImageState,
+        downloaded: true,
+      });
+      expect(downloadedTwo().downloaded).toBe(true);
+    });
+
+    it("is reset by added, removed, moved and rotated", () => {
+      const added = imagesReducer(downloadedTwo(), {
+        type: "added",
+        image: image("c"),
+      });
+      expect(added.downloaded).toBe(false);
+      const removed = imagesReducer(downloadedTwo(), {
+        type: "removed",
+        id: "a",
+      });
+      expect(removed.downloaded).toBe(false);
+      const moved = imagesReducer(downloadedTwo(), {
+        type: "moved",
+        id: "a",
+        to: 1,
+      });
+      expect(moved.downloaded).toBe(false);
+      const rotated = imagesReducer(downloadedTwo(), {
+        type: "rotated",
+        id: "a",
+      });
+      expect(rotated.downloaded).toBe(false);
+    });
+  });
+
+  describe("shouldWarnBeforeLeave", () => {
+    it("is false with no images", () => {
+      expect(shouldWarnBeforeLeave(initialImageState)).toBe(false);
+    });
+
+    it("is true with images that were not downloaded", () => {
+      const state = run([{ type: "added", image: image("a") }]);
+      expect(shouldWarnBeforeLeave(state)).toBe(true);
+    });
+
+    it("is false with images that were downloaded", () => {
+      const state = run([
+        { type: "added", image: image("a") },
+        { type: "downloaded" },
+      ]);
+      expect(shouldWarnBeforeLeave(state)).toBe(false);
     });
   });
 
