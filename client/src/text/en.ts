@@ -18,6 +18,19 @@ export const text = {
   grid: {
     page: (n: number) => `Page ${n}`,
     removePage: (n: number) => `Remove page ${n}`,
+    moveEarlier: (n: number) => `Move page ${n} earlier`,
+    moveLater: (n: number) => `Move page ${n} later`,
+    rotatePage: (n: number) => `Rotate page ${n}`,
+    dragPage: (n: number) => `Drag page ${n}`,
+    drag: {
+      instructions:
+        "To move a page, press space or enter to pick it up, use the arrow keys to move it, then press space or enter to drop it. Press escape to cancel.",
+      pickedUp: (n: number) => `Picked up page ${n}.`,
+      movedOver: (n: number, m: number) => `Page ${n} is over position ${m}.`,
+      dropped: (n: number, m: number) =>
+        `Page ${n} was dropped at position ${m}.`,
+      cancelled: (n: number) => `Moving page ${n} was cancelled.`,
+    },
   },
   create: {
     fileNameLabel: "File name",

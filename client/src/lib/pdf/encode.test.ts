@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PreparedImage } from "@/lib/image/prepare";
+import type { PreparedImage, Rotation } from "@/lib/image/prepare";
 import { encodePage, releaseEncoder } from "./encode";
 
 const BYTES = new Uint8Array([1, 2, 3, 4, 5]);
 
-function image(): PreparedImage {
+function image(rotation: Rotation = 0): PreparedImage {
   return {
     id: "a",
     working: new Blob(["w"]),
     thumbUrl: "blob:thumb",
     width: 100,
     height: 100,
-    rotation: 0,
+    rotation,
   };
 }
 
@@ -19,6 +19,8 @@ const ctx = {
   fillStyle: "",
   fillRect: vi.fn(),
   drawImage: vi.fn(),
+  translate: vi.fn(),
+  rotate: vi.fn(),
 };
 const close = vi.fn();
 const createImageBitmapMock = vi.fn();
@@ -32,6 +34,8 @@ function stubBitmap(width: number, height: number) {
 beforeEach(() => {
   ctx.fillRect.mockReset();
   ctx.drawImage.mockReset();
+  ctx.translate.mockReset();
+  ctx.rotate.mockReset();
   close.mockReset();
   createImageBitmapMock.mockReset();
   canvases = [];
@@ -70,6 +74,73 @@ describe("encodePage", () => {
       1600,
       1200,
     );
+  });
+
+  it("at rotation 0 neither translate nor rotate is called", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(0), "medium");
+
+    expect(ctx.translate).not.toHaveBeenCalled();
+    expect(ctx.rotate).not.toHaveBeenCalled();
+  });
+
+  it("at 90 draws a 2400x1800 copy rotated into a 1200x1600 canvas", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(90), "medium");
+
+    expect(canvases[0].width).toBe(1200);
+    expect(canvases[0].height).toBe(1600);
+    expect(ctx.translate).toHaveBeenCalledWith(600, 800);
+    expect(ctx.rotate).toHaveBeenCalledTimes(1);
+    expect(ctx.rotate.mock.calls[0][0]).toBeCloseTo(Math.PI / 2, 10);
+    expect(ctx.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      -800,
+      -600,
+      1600,
+      1200,
+    );
+  });
+
+  it("at 270 rotates by 3*PI/2 with the swapped canvas", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(270), "medium");
+
+    expect(canvases[0].width).toBe(1200);
+    expect(canvases[0].height).toBe(1600);
+    expect(ctx.translate).toHaveBeenCalledWith(600, 800);
+    expect(ctx.rotate.mock.calls[0][0]).toBeCloseTo((3 * Math.PI) / 2, 10);
+    expect(ctx.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      -800,
+      -600,
+      1600,
+      1200,
+    );
+  });
+
+  it("at 180 keeps the canvas size and rotates by PI", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(180), "medium");
+
+    expect(canvases[0].width).toBe(1600);
+    expect(canvases[0].height).toBe(1200);
+    expect(ctx.translate).toHaveBeenCalledWith(800, 600);
+    expect(ctx.rotate.mock.calls[0][0]).toBeCloseTo(Math.PI, 10);
+    expect(ctx.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      -800,
+      -600,
+      1600,
+      1200,
+    );
+  });
+
+  it("fills the whole canvas white when rotated", async () => {
+    stubBitmap(2400, 1800);
+    await encodePage(image(90), "medium");
+
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1200, 1600);
   });
 
   it("does not upscale a smaller image", async () => {

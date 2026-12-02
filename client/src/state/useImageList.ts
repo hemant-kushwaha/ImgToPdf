@@ -15,6 +15,8 @@ export function useImageList(): {
   state: ImageListState;
   addFiles: (files: File[]) => Promise<void>;
   remove: (id: string) => void;
+  move: (id: string, to: number) => void;
+  rotate: (id: string) => void;
 } {
   const [state, dispatch] = useReducer(imagesReducer, initialImageState);
   const imagesRef = useRef(state.images);
@@ -103,5 +105,13 @@ export function useImageList(): {
     [state.images],
   );
 
-  return { state, addFiles, remove };
+  const move = useCallback((id: string, to: number) => {
+    dispatch({ type: "moved", id, to });
+  }, []);
+
+  const rotate = useCallback((id: string) => {
+    dispatch({ type: "rotated", id });
+  }, []);
+
+  return { state, addFiles, remove, move, rotate };
 }

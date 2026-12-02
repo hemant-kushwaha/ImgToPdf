@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { PreparedImage } from "@/lib/image/prepare";
 import {
   MAX_IMAGES,
+  dropTarget,
   imagesReducer,
   initialImageState,
+  nextRotation,
   roomLeft,
   type ImageAction,
   type ImageListState,
@@ -104,6 +106,116 @@ describe("imagesReducer", () => {
     const state = imagesReducer(withOld, { type: "limitReached", refused: 3 });
     expect(state.adding).toBeNull();
     expect(state.messages).toEqual([{ kind: "limit", refused: 3 }]);
+  });
+
+  describe("moved", () => {
+    const four = () =>
+      run(
+        ["a", "b", "c", "d"].map((id) => ({ type: "added", image: image(id) })),
+      );
+    const ids = (state: ImageListState) => state.images.map((i) => i.id);
+
+    it("puts a middle image earlier and later and keeps the others in order", () => {
+      const state = four();
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "c", to: 1 })),
+      ).toEqual(["a", "c", "b", "d"]);
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "b", to: 2 })),
+      ).toEqual(["a", "c", "b", "d"]);
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "b", to: 3 })),
+      ).toEqual(["a", "c", "d", "b"]);
+    });
+
+    it("returns the same state for first to 0 and last to the end", () => {
+      const state = four();
+      expect(imagesReducer(state, { type: "moved", id: "a", to: 0 })).toBe(
+        state,
+      );
+      expect(imagesReducer(state, { type: "moved", id: "d", to: 3 })).toBe(
+        state,
+      );
+    });
+
+    it("clamps a target below 0 or past the end", () => {
+      const state = four();
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "c", to: -5 })),
+      ).toEqual(["c", "a", "b", "d"]);
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "b", to: 99 })),
+      ).toEqual(["a", "c", "d", "b"]);
+      expect(imagesReducer(state, { type: "moved", id: "a", to: -1 })).toBe(
+        state,
+      );
+      expect(imagesReducer(state, { type: "moved", id: "d", to: 99 })).toBe(
+        state,
+      );
+    });
+
+    it("returns the same state for an unknown id", () => {
+      const state = four();
+      expect(imagesReducer(state, { type: "moved", id: "zzz", to: 1 })).toBe(
+        state,
+      );
+    });
+
+    it("moves first to last and last to first", () => {
+      const state = four();
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "a", to: 3 })),
+      ).toEqual(["b", "c", "d", "a"]);
+      expect(
+        ids(imagesReducer(state, { type: "moved", id: "d", to: 0 })),
+      ).toEqual(["d", "a", "b", "c"]);
+    });
+  });
+
+  describe("rotated", () => {
+    const three = () =>
+      run(["a", "b", "c"].map((id) => ({ type: "added", image: image(id) })));
+
+    it("changes only the given id and cycles back to 0 after four turns", () => {
+      let state = three();
+      const seen: number[] = [];
+      for (let turn = 0; turn < 4; turn++) {
+        state = imagesReducer(state, { type: "rotated", id: "b" });
+        seen.push(state.images[1].rotation);
+        expect(state.images[0].rotation).toBe(0);
+        expect(state.images[2].rotation).toBe(0);
+      }
+      expect(seen).toEqual([90, 180, 270, 0]);
+    });
+
+    it("returns the same state for an unknown id", () => {
+      const state = three();
+      expect(imagesReducer(state, { type: "rotated", id: "zzz" })).toBe(state);
+    });
+  });
+
+  it("nextRotation covers each value", () => {
+    expect(nextRotation(0)).toBe(90);
+    expect(nextRotation(90)).toBe(180);
+    expect(nextRotation(180)).toBe(270);
+    expect(nextRotation(270)).toBe(0);
+  });
+
+  describe("dropTarget", () => {
+    const list = ["a", "b", "c"].map(image);
+
+    it("returns the index of the over image", () => {
+      expect(dropTarget(list, "a", "c")).toBe(2);
+      expect(dropTarget(list, "c", "a")).toBe(0);
+      expect(dropTarget(list, "b", "c")).toBe(2);
+    });
+
+    it("returns null for a null over, the same id or an unknown id", () => {
+      expect(dropTarget(list, "a", null)).toBeNull();
+      expect(dropTarget(list, "b", "b")).toBeNull();
+      expect(dropTarget(list, "a", "zzz")).toBeNull();
+      expect(dropTarget(list, "zzz", "a")).toBeNull();
+    });
   });
 
   it("enforces the 50 image limit", () => {

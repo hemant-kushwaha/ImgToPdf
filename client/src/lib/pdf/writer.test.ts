@@ -21,11 +21,11 @@ describe("createWriter", () => {
   it("writes a portrait and a landscape page of the expected sizes", async () => {
     const writer = await createWriter();
     const portrait = layoutPage(
-      { width: 1200, height: 1600 },
+      { width: 1200, height: 1600, rotation: 0 },
       DEFAULT_PDF_SETTINGS,
     );
     const landscape = layoutPage(
-      { width: 1600, height: 1200 },
+      { width: 1600, height: 1200, rotation: 0 },
       DEFAULT_PDF_SETTINGS,
     );
     await writer.addJpegPage(TINY_JPEG, portrait);

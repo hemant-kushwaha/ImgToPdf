@@ -190,6 +190,85 @@ describe("ImageWorkspace", () => {
     expect(screen.queryByAltText("Page 3")).not.toBeInTheDocument();
   });
 
+  function thumbSources(): Array<string | null> {
+    return screen.getAllByRole("img").map((img) => img.getAttribute("src"));
+  }
+
+  async function addThree() {
+    render(<ImageWorkspace />);
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg"), jpeg("c.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(3));
+  }
+
+  it("moves page 2 earlier, swapping the thumbnails while the page numbers follow", async () => {
+    await addThree();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Move page 2 earlier" }),
+    );
+
+    expect(thumbSources()).toEqual([
+      "blob:thumb-b.jpg",
+      "blob:thumb-a.jpg",
+      "blob:thumb-c.jpg",
+    ]);
+    expect(screen.getByAltText("Page 1")).toHaveAttribute(
+      "src",
+      "blob:thumb-b.jpg",
+    );
+    expect(screen.getByAltText("Page 2")).toHaveAttribute(
+      "src",
+      "blob:thumb-a.jpg",
+    );
+  });
+
+  it("moves page 1 later to page 2", async () => {
+    await addThree();
+
+    fireEvent.click(screen.getByRole("button", { name: "Move page 1 later" }));
+
+    expect(thumbSources()).toEqual([
+      "blob:thumb-b.jpg",
+      "blob:thumb-a.jpg",
+      "blob:thumb-c.jpg",
+    ]);
+  });
+
+  it("rotates page 1 four times and the thumbnail class goes back to 0", async () => {
+    await addThree();
+    const classes: Array<string | undefined> = [];
+
+    for (let turn = 0; turn < 4; turn++) {
+      fireEvent.click(screen.getByRole("button", { name: "Rotate page 1" }));
+      const thumb = screen.getByAltText("Page 1");
+      classes.push(
+        ["rotate-0", "rotate-90", "rotate-180", "rotate-270"].find((c) =>
+          thumb.classList.contains(c),
+        ),
+      );
+    }
+
+    expect(classes).toEqual([
+      "rotate-90",
+      "rotate-180",
+      "rotate-270",
+      "rotate-0",
+    ]);
+    expect(screen.getByAltText("Page 2")).toHaveClass("rotate-0");
+  });
+
+  it("removes the right image after a move", async () => {
+    await addThree();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Move page 3 earlier" }),
+    );
+    // order is now a, c, b
+    fireEvent.click(screen.getByRole("button", { name: "Remove page 2" }));
+
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-c.jpg");
+    expect(thumbSources()).toEqual(["blob:thumb-a.jpg", "blob:thumb-b.jpg"]);
+  });
+
   it("adds 50 of 52 files and shows the limit message for the other 2", async () => {
     render(<ImageWorkspace />);
     const files = Array.from({ length: 52 }, (_, i) => jpeg(`f${i}.jpg`));

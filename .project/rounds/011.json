@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M3: Reorder and rotate",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M3 Reorder and rotate. CONTRACT: none, there is no HTTP API (static site). Module contract: the image list reducer gains a 'moved' action (clamped target, unknown id changes nothing) and a 'rotated' action (0, 90, 180, 270, back to 0), with a small dropTarget helper for drags; layoutPage and encodePage now use each page's rotation, so a rotated portrait photo becomes a landscape A4 page; useImageList also returns move and rotate. STEPS: 1) install @dnd-kit/core and @dnd-kit/sortable; 2-3) reducer actions and tests; 4-5) rotatedSize and layout with rotation; 6-7) encode draws the rotation onto the canvas; 8) a build test where a rotated page becomes landscape; 9) new text for the buttons and screen-reader announcements, replacing dnd-kit's default ones; 10) move and rotate in useImageList; 11) new ImageCard: the thumbnail is the drag handle, the remove button sits outside it, and under it are Move earlier, Move later and Rotate buttons; 12) ImageGrid wraps the cards in drag and drop with a mouse sensor, a touch sensor that needs a 250 ms press so scrolling still works, and a keyboard sensor; 13) ImageGrid tests; 14) ImageWorkspace wires move and rotate, clears an old result first and disables them while a PDF is building; 15-16) workspace and Create panel tests. DEPENDENCIES: @dnd-kit/core and @dnd-kit/sortable in client/ (both are in the PLAN.md stack; Go here is your approval to install them, as D-002 requires). TESTS: reducer (move, clamp, unknown id, rotate cycle, dropTarget), layout and encode with rotation, a build test with a rotated page, ImageGrid buttons, labels and disabled states, workspace flows (move, rotate, remove after move) and Create panel flows (a move or rotate clears the result; buildPdf receives the new order and rotation). RISKS: the milestone says 'pointer' but dnd-kit's PointerSensor would skip the 250 ms press delay on touch, so the plan uses mouse, touch and keyboard sensors instead, and does not install @dnd-kit/utilities; both are logged as decisions. Dragging itself cannot be tested in jsdom, so it is covered by the dropTarget tests plus a manual check on a phone. dnd-kit sets inline styles, so the M5 security headers will need to allow inline styles. Moving and rotating stay enabled while images are still being added, as remove does today."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is installed or written until you choose Go. Go also approves installing the two dnd-kit packages.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder follows the plan as written and installs @dnd-kit/core and @dnd-kit/sortable.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M3-reorder-rotate stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}
