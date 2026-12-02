@@ -1,5 +1,144 @@
-import { describe, expect, it } from "vitest";
-import { fitWithin } from "./prepare";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fitWithin, prepareImage, THUMB_MAX } from "./prepare";
+
+const ctx = {
+  fillStyle: "",
+  fillRect: vi.fn(),
+  drawImage: vi.fn(),
+};
+const close = vi.fn();
+const createImageBitmapMock = vi.fn();
+const createObjectURL = vi.fn();
+const originalCreateObjectURL = URL.createObjectURL;
+let toBlobSpy: ReturnType<typeof vi.spyOn>;
+let getContextSpy: ReturnType<typeof vi.spyOn>;
+let canvases: HTMLCanvasElement[];
+
+function stubBitmap(width: number, height: number) {
+  createImageBitmapMock.mockResolvedValue({ width, height, close });
+}
+
+function file(): File {
+  return new File(["x"], "photo.jpg", { type: "image/jpeg" });
+}
+
+beforeEach(() => {
+  ctx.fillRect.mockReset();
+  ctx.drawImage.mockReset();
+  close.mockReset();
+  createImageBitmapMock.mockReset();
+  createObjectURL.mockReset();
+  createObjectURL.mockImplementation(() => "blob:thumb");
+  URL.createObjectURL = createObjectURL;
+  canvases = [];
+  const realCreateElement = document.createElement.bind(document);
+  vi.spyOn(document, "createElement").mockImplementation(((
+    tag: string,
+    options?: ElementCreationOptions,
+  ) => {
+    const element = realCreateElement(tag, options);
+    if (tag === "canvas") canvases.push(element as HTMLCanvasElement);
+    return element;
+  }) as typeof document.createElement);
+  vi.stubGlobal("createImageBitmap", createImageBitmapMock);
+  getContextSpy = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockImplementation((() => ctx) as never);
+  toBlobSpy = vi
+    .spyOn(HTMLCanvasElement.prototype, "toBlob")
+    .mockImplementation((callback: BlobCallback) => {
+      callback(new Blob(["jpeg"], { type: "image/jpeg" }));
+    });
+});
+
+afterEach(() => {
+  URL.createObjectURL = originalCreateObjectURL;
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("prepareImage", () => {
+  it("makes a 2400x1800 JPEG working copy at 0.92, a small thumbnail and rotation 0", async () => {
+    stubBitmap(4000, 3000);
+    const prepared = await prepareImage(file());
+
+    expect(prepared.width).toBe(2400);
+    expect(prepared.height).toBe(1800);
+    expect(prepared.rotation).toBe(0);
+    expect(prepared.working.type).toBe("image/jpeg");
+    expect(prepared.thumbUrl).toBe("blob:thumb");
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 2400, 1800);
+    expect(ctx.drawImage).toHaveBeenNthCalledWith(
+      1,
+      expect.anything(),
+      0,
+      0,
+      2400,
+      1800,
+    );
+    expect(toBlobSpy).toHaveBeenNthCalledWith(
+      1,
+      expect.any(Function),
+      "image/jpeg",
+      0.92,
+    );
+
+    const thumbCall = ctx.drawImage.mock.calls[1];
+    expect(thumbCall[3]).toBeLessThanOrEqual(THUMB_MAX);
+    expect(thumbCall[4]).toBeLessThanOrEqual(THUMB_MAX);
+    expect(Math.max(thumbCall[3], thumbCall[4])).toBe(THUMB_MAX);
+  });
+
+  it("closes the bitmap once and sets both canvases to 0x0 on success", async () => {
+    stubBitmap(4000, 3000);
+    await prepareImage(file());
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(canvases).toHaveLength(2);
+    for (const canvas of canvases) {
+      expect(canvas.width).toBe(0);
+      expect(canvas.height).toBe(0);
+    }
+  });
+
+  it("rejects, closes the bitmap and zeroes both canvases when toBlob returns null", async () => {
+    stubBitmap(4000, 3000);
+    toBlobSpy.mockImplementation((callback: BlobCallback) => callback(null));
+
+    await expect(prepareImage(file())).rejects.toThrow();
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(canvases).toHaveLength(2);
+    for (const canvas of canvases) {
+      expect(canvas.width).toBe(0);
+      expect(canvas.height).toBe(0);
+    }
+  });
+
+  it("rejects and zeroes both canvases when getContext returns null", async () => {
+    stubBitmap(4000, 3000);
+    getContextSpy.mockImplementation((() => null) as never);
+
+    await expect(prepareImage(file())).rejects.toThrow();
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(canvases).toHaveLength(2);
+    for (const canvas of canvases) {
+      expect(canvas.width).toBe(0);
+      expect(canvas.height).toBe(0);
+    }
+  });
+
+  it("rejects and zeroes both canvases when createImageBitmap rejects", async () => {
+    createImageBitmapMock.mockRejectedValue(new Error("decode failed"));
+
+    await expect(prepareImage(file())).rejects.toThrow("decode failed");
+    expect(close).not.toHaveBeenCalled();
+    expect(canvases).toHaveLength(2);
+    for (const canvas of canvases) {
+      expect(canvas.width).toBe(0);
+      expect(canvas.height).toBe(0);
+    }
+  });
+});
 
 describe("fitWithin", () => {
   it("scales a large landscape image so the width equals the max", () => {

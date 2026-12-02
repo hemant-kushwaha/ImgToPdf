@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it, vi } from "vitest";
 import type { PreparedImage, Rotation } from "@/lib/image/prepare";
+import { MAX_IMAGES } from "@/state/images";
 import { BuildCancelledError, buildPdf, type BuildDeps } from "./build";
 import { DEFAULT_PDF_SETTINGS } from "./options";
 import { TINY_JPEG } from "./__fixtures__/tinyJpeg";
@@ -217,6 +218,37 @@ describe("buildPdf", () => {
         expect(call[1]).toBe(quality);
       }
     }
+  });
+
+  it("builds the release size of MAX_IMAGES pages with one encode at a time", async () => {
+    const many = Array.from({ length: MAX_IMAGES }, (_, index) =>
+      image(`img-${index}`, 1200, 1600),
+    );
+    const progress: Array<[number, number]> = [];
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const encode = vi.fn(async () => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await Promise.resolve();
+      inFlight -= 1;
+      return TINY_JPEG;
+    });
+    const deps = makeDeps({ encode });
+
+    const blob = await buildPdf(
+      many,
+      DEFAULT_PDF_SETTINGS,
+      (page, total) => progress.push([page, total]),
+      deps,
+    );
+
+    const doc = await PDFDocument.load(await blob.arrayBuffer());
+    expect(doc.getPageCount()).toBe(MAX_IMAGES);
+    expect(encode).toHaveBeenCalledTimes(MAX_IMAGES);
+    expect(maxInFlight).toBe(1);
+    expect(progress[progress.length - 1]).toEqual([MAX_IMAGES, MAX_IMAGES]);
+    expect(deps.release).toHaveBeenCalledTimes(1);
   });
 
   it("rejects on an empty list", async () => {

@@ -34,4 +34,6 @@ The site is static files, hosted on Cloudflare Pages with Git integration. The o
 
 After the first deploy, open the site, then check the browser console and network tab for blocked requests (see Risks in `docs/product/PLAN.md`).
 
+After the first deploy, run the release check on real phones: see `docs/product/RELEASE.md`.
+
 Live URL: `[to be filled in after launch]`
