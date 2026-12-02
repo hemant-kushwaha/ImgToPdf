@@ -1,0 +1,187 @@
+{
+  "items": [
+    {
+      "id": "perm-env",
+      "group": "Safety",
+      "title": "Keep secrets out of Claude's reach",
+      "what": "Denies Read and Edit on .env, .env.local, .env.*.local and .env.production. .env.example stays readable.",
+      "why": "Auto mode can read .env by default. A deny rule stops the Read tool and cat. It does not stop a script (use the sandbox for that).",
+      "default": true,
+      "files": [".claude/settings.json (permissions.deny)"],
+      "actions": [
+        { "settings": { "permissions": { "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.*.local)", "Read(**/.env.production)", "Edit(**/.env)", "Edit(**/.env.local)", "Edit(**/.env.*.local)", "Edit(**/.env.production)"] } } }
+      ]
+    },
+    {
+      "id": "perm-ask",
+      "group": "Safety",
+      "title": "Ask before pushing or installing",
+      "what": "Adds git push and npm install to the ask list, so Claude stops and shows you the command first.",
+      "why": "A push is public and an install runs other people's code. Both are cheap to confirm and costly to undo.",
+      "default": true,
+      "files": [".claude/settings.json (permissions.ask)"],
+      "actions": [
+        { "settings": { "permissions": { "ask": ["Bash(git push *)", "Bash(npm install *)", "Bash(npm i *)"] } } }
+      ]
+    },
+    {
+      "id": "hook-guard",
+      "group": "Safety",
+      "title": "Block dangerous commands and protected files",
+      "what": "A PreToolUse hook that blocks force-push, git reset --hard, git clean, recursive delete outside node_modules, and direct edits of package-lock.json and CI files.",
+      "why": "A hook is enforced. A line in CLAUDE.md is advice. Section 15 explains it.",
+      "default": true,
+      "files": [".claude/hooks/guard.mjs", ".claude/settings.json (hooks.PreToolUse)"],
+      "actions": [
+        { "copy": ["hooks/guard.mjs", ".claude/hooks/guard.mjs"] },
+        { "settings": { "hooks": { "PreToolUse": [{ "matcher": "Bash|Edit|Write", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs", "onFailure": "block" }] }] } } }
+      ]
+    },
+    {
+      "id": "hook-format",
+      "group": "Quality",
+      "title": "Format every edited file with Prettier",
+      "what": "A PostToolUse hook runs Prettier on a file after Claude edits it. It does nothing until Prettier is installed in the project.",
+      "why": "Diffs stay free of formatting noise and you never ask Claude to format.",
+      "default": true,
+      "files": [".claude/hooks/format.mjs", ".claude/settings.json (hooks.PostToolUse)"],
+      "actions": [
+        { "copy": ["hooks/format.mjs", ".claude/hooks/format.mjs"] },
+        { "settings": { "hooks": { "PostToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.mjs" }] }] } } }
+      ]
+    },
+    {
+      "id": "hook-typecheck",
+      "group": "Quality",
+      "title": "Do not let Claude finish while TypeScript fails",
+      "what": "A Stop hook runs npm run typecheck when a .ts or .tsx file changed, and sends the errors back to Claude. It does nothing until the project has a typecheck script.",
+      "why": "Claude cannot say 'done' with a red type check. Costs about 3 seconds per turn that changed TypeScript.",
+      "default": true,
+      "files": [".claude/hooks/typecheck-on-stop.mjs", ".claude/settings.json (hooks.Stop)"],
+      "actions": [
+        { "copy": ["hooks/typecheck-on-stop.mjs", ".claude/hooks/typecheck-on-stop.mjs"] },
+        { "settings": { "hooks": { "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/typecheck-on-stop.mjs", "timeout": 120 }] }] } } }
+      ]
+    },
+    {
+      "id": "hook-team-log",
+      "group": "Monitoring",
+      "title": "Record every agent's run for the Team tab",
+      "what": "SubagentStart and SubagentStop hooks save each agent's report, time, tokens and estimated cost to .team/[run]/. The Team tab of this page reads them.",
+      "why": "Without it you cannot see what the strategist, planner or build roles did or cost. It never blocks Claude.",
+      "default": true,
+      "files": [".claude/hooks/team-log.mjs", ".claude/settings.json (hooks.SubagentStart, SubagentStop)"],
+      "actions": [
+        { "copy": ["hooks/team-log.mjs", ".claude/hooks/team-log.mjs"] },
+        { "settings": { "hooks": {
+          "SubagentStart": [{ "matcher": "product-strategist|planner|architect|builder|reviewer|test-runner", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/team-log.mjs" }] }],
+          "SubagentStop": [{ "matcher": "product-strategist|planner|architect|builder|reviewer|test-runner", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/team-log.mjs" }] }]
+        } } }
+      ]
+    },
+    {
+      "id": "skills-core",
+      "group": "Workflow",
+      "title": "Two everyday skills: /check and /commit",
+      "what": "/check runs the project's check command and fixes failures at the cause. /commit writes a Conventional Commit, staged by file name, and never pushes.",
+      "why": "The two things you do after every task. A skill costs about 50 tokens until it is used.",
+      "default": true,
+      "files": [".claude/skills/check/SKILL.md", ".claude/skills/commit/SKILL.md"],
+      "actions": [
+        { "copy": ["skills/check/SKILL.md", ".claude/skills/check/SKILL.md"] },
+        { "copy": ["skills/commit/SKILL.md", ".claude/skills/commit/SKILL.md"] }
+      ]
+    },
+    {
+      "id": "team-agents",
+      "group": "Workflow",
+      "title": "The build team: architect, builder, test-runner, reviewer, and /build",
+      "what": "Four subagents and the /build [milestone] skill, which runs them in sequence for one milestone of the plan, on a branch, with a gate after the architect's plan. Adds allow rules for git add, git commit, git switch -c build/* and the check commands.",
+      "why": "Stage 4 of this kit. The architect (Opus) plans, the builder (Sonnet) builds, the test-runner (Haiku) re-runs the checks, the reviewer reads the diff. Section 29 has the costs.",
+      "default": true,
+      "files": [".claude/agents/{architect,builder,test-runner,reviewer}.md", ".claude/skills/build/SKILL.md", ".claude/settings.json (permissions.allow)"],
+      "actions": [
+        { "copy": ["agents/architect.md", ".claude/agents/architect.md"] },
+        { "copy": ["agents/builder.md", ".claude/agents/builder.md"] },
+        { "copy": ["agents/test-runner.md", ".claude/agents/test-runner.md"] },
+        { "copy": ["agents/reviewer.md", ".claude/agents/reviewer.md"] },
+        { "copy": ["skills/build/SKILL.md", ".claude/skills/build/SKILL.md"] },
+        { "settings": { "permissions": { "allow": ["Bash(npm run check)", "Bash(npm run lint)", "Bash(npm run typecheck)", "Bash(npm test)", "Bash(git switch -c build/*)", "Bash(git add *)", "Bash(git commit *)"] } } }
+      ]
+    },
+    {
+      "id": "mcp-mongodb",
+      "group": "Connections",
+      "title": "MongoDB MCP server, read-only",
+      "what": "Adds the official MongoDB MCP server to .mcp.json with --readOnly. Reads the connection string from the MONGODB_URI environment variable.",
+      "why": "Lets Claude look at real data and indexes without being able to write. Turn it on when the database exists, not before. Section 16.",
+      "default": false,
+      "files": [".mcp.json"],
+      "actions": [
+        { "mcp": { "mongodb": { "command": "npx", "args": ["-y", "mongodb-mcp-server@3", "--readOnly"], "env": { "MDB_MCP_CONNECTION_STRING": "${MONGODB_URI:-mongodb://127.0.0.1:27017/app_dev}" } } } }
+      ]
+    },
+    {
+      "id": "plugin-frontend-design",
+      "group": "Plugins (you run the command)",
+      "title": "frontend-design: a skill for UI that does not look templated",
+      "what": "Anthropic's plugin. Adds a skill that guides typography, colour and layout when Claude builds UI. It is text only and calls no server.",
+      "why": "Next.js screens from Claude look generic without design direction. Costs the skill's description in every session.",
+      "default": true,
+      "files": ["none in the repo. Installs into your user settings"],
+      "actions": [{ "command": "claude plugin install frontend-design@claude-plugins-official" }]
+    },
+    {
+      "id": "plugin-typescript-lsp",
+      "group": "Plugins (you run the command)",
+      "title": "typescript-lsp: type-aware code navigation",
+      "what": "Official plugin that gives Claude the TypeScript language server: go to definition, find references, type errors after edits.",
+      "why": "Fewer wrong guesses in a TypeScript codebase. Needs a global install of typescript-language-server and typescript first.",
+      "default": true,
+      "files": ["none in the repo. Installs into your user settings"],
+      "actions": [{ "command": "npm install -g typescript-language-server typescript" }, { "command": "claude plugin install typescript-lsp@claude-plugins-official" }]
+    },
+    {
+      "id": "plugin-context7",
+      "group": "Plugins (you run the command)",
+      "title": "context7: current library documentation on demand",
+      "what": "Upstash's plugin. Adds a remote MCP server that returns up-to-date docs and examples for the library version you use.",
+      "why": "Stops Claude from writing code for an older API of Next.js, Mongoose or Zod.",
+      "warn": "This connects to a hosted service (mcp.context7.com). The library names and questions Claude sends leave your machine. Skip it if your rule is everything offline.",
+      "default": false,
+      "files": ["none in the repo. Installs into your user settings"],
+      "actions": [{ "command": "claude plugin install context7@claude-plugins-official" }]
+    },
+    {
+      "id": "plugin-playwright",
+      "group": "Plugins (you run the command)",
+      "title": "playwright: drive a real browser to test the UI",
+      "what": "Microsoft's browser-automation MCP server as a plugin. Claude can open your running app, click and read the page.",
+      "why": "Useful once the UI exists. Not needed in the first milestones.",
+      "default": false,
+      "files": ["none in the repo. Installs into your user settings"],
+      "actions": [{ "command": "claude plugin install playwright@claude-plugins-official" }]
+    },
+    {
+      "id": "cli-gh",
+      "group": "Connections",
+      "title": "GitHub CLI (gh): pull requests and issues without a server",
+      "what": "Prints the command to sign the GitHub CLI in. Claude then uses gh for pull requests, issues and checks, with the permissions of your own login. Nothing is added to the repository.",
+      "why": "For GitHub, a command line is simpler and safer than an MCP server: no token in your environment, and you see every command. Section 7 and 16.",
+      "default": true,
+      "files": ["none in the repo. Uses your gh login"],
+      "actions": [{ "command": "gh auth login   # install gh first if needed: https://cli.github.com" }]
+    },
+    {
+      "id": "plugin-github",
+      "group": "Plugins (you run the command)",
+      "title": "github: GitHub's MCP server as a plugin",
+      "what": "GitHub's hosted MCP server: issues, pull requests, code search, as MCP tools. Needs a personal access token in the GITHUB_PERSONAL_ACCESS_TOKEN environment variable.",
+      "why": "Only if you want Claude to read and write GitHub through MCP. The gh command line card above does the same jobs without a server.",
+      "warn": "This sends requests with your token to a hosted service (api.githubcopilot.com). Use a fine-grained token limited to one repository, never a broad one.",
+      "default": false,
+      "files": ["none in the repo. Installs into your user settings"],
+      "actions": [{ "command": "claude plugin install github@claude-plugins-official" }, { "command": "export GITHUB_PERSONAL_ACCESS_TOKEN=[a fine-grained token]" }]
+    }
+  ]
+}

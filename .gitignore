@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+.env.production
+.DS_Store
+.team/
+.project/ui/server.log
+.project/ui/server.json
+.claude/settings.local.json
+CLAUDE.local.md

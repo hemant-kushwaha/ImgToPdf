@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project kit</title>
+<style>
+:root { --bg:#f6f7fb; --card:#fff; --ink:#18202f; --mute:#667085; --line:#e4e7ee; --acc:#4f46e5; --acc-soft:#eef0ff; --ok:#13795b; --ok-soft:#e6f6ef; --warn:#a15c07; --warn-soft:#fff4e0; --bad:#b42318; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08); }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e1118; --card:#171b25; --ink:#e8ebf2; --mute:#98a2b3; --line:#262c3a; --acc:#8b86ff; --acc-soft:#22254a; --ok:#4fd1a1; --ok-soft:#12302a; --warn:#f5b45a; --warn-soft:#352610; --bad:#ff8a80; --shadow:none; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+.wrap { max-width:940px; margin:0 auto; padding:0 20px 120px; }
+header { padding:26px 0 8px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+header h1 { font-size:20px; margin:0; letter-spacing:-.01em; }
+.live { font-size:12px; color:var(--mute); display:flex; align-items:center; gap:6px; margin-left:auto; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--ok); }
+.dot.off { background:var(--bad); }
+.stepper { display:flex; gap:0; margin:14px 0 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+.step { flex:1; padding:11px 14px; font-size:13px; color:var(--mute); border-right:1px solid var(--line); display:flex; align-items:center; gap:8px; }
+.step:last-child { border-right:0; }
+.step .n { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-size:11px; font-weight:700; flex:none; }
+.step.done { color:var(--ok); } .step.done .n { background:var(--ok); border-color:var(--ok); color:#fff; }
+.step.now { color:var(--ink); font-weight:650; background:var(--acc-soft); } .step.now .n { border-color:var(--acc); color:var(--acc); }
+nav.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:20px; }
+nav.tabs button { background:none; border:0; padding:10px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+nav.tabs button[aria-selected=true] { color:var(--acc); border-color:var(--acc); font-weight:650; }
+nav.tabs .count[hidden] { display:none; }
+nav.tabs .count { background:var(--acc); color:#fff; border-radius:9px; font-size:11px; padding:1px 6px; margin-left:6px; }
+h2 { font-size:22px; margin:0 0 4px; letter-spacing:-.01em; }
+h3 { font-size:13px; margin:22px 0 8px; text-transform:uppercase; letter-spacing:.07em; color:var(--mute); }
+.sub { color:var(--mute); margin:0 0 18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow); margin-bottom:12px; }
+.card.take { border-left:4px solid var(--acc); }
+.card.take p { margin:0 0 6px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.mini { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.mini b { display:block; margin-bottom:2px; }
+.mini.concern { border-left:3px solid var(--warn); } .mini.idea { border-left:3px solid var(--acc); }
+.mini span { color:var(--mute); font-size:13.5px; }
+.q .topic { font-size:12px; color:var(--acc); font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.q .text { font-size:16px; font-weight:650; margin:2px 0 4px; }
+.q .why { font-size:13px; color:var(--mute); margin:0 0 10px; }
+.q .idea { background:var(--acc-soft); border-radius:8px; padding:8px 11px; font-size:13.5px; margin:0 0 10px; }
+.opt { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; cursor:pointer; background:var(--card); }
+.opt:hover { border-color:var(--acc); }
+.opt:has(input:checked) { border-color:var(--acc); background:var(--acc-soft); }
+.opt input { margin-top:4px; accent-color:var(--acc); }
+.opt .l { font-weight:600; } .opt .d { color:var(--mute); font-size:13.5px; }
+.badge { font-size:11px; background:var(--ok-soft); color:var(--ok); border-radius:6px; padding:1px 7px; margin-left:8px; font-weight:650; }
+textarea, input[type=text] { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; resize:vertical; }
+textarea:focus, input[type=text]:focus { outline:2px solid var(--acc); outline-offset:-1px; }
+.other { margin-top:2px; }
+.appr { display:flex; gap:14px; align-items:flex-start; }
+.appr .body { flex:1; }
+.appr .group { font-size:11px; color:var(--mute); text-transform:uppercase; letter-spacing:.07em; }
+.appr .t { font-weight:650; font-size:15.5px; }
+.appr .w { font-size:13.5px; margin:4px 0; } .appr .y { font-size:13px; color:var(--mute); }
+.chips { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font:12px ui-monospace,Menlo,monospace; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 7px; color:var(--mute); }
+.warnbox { background:var(--warn-soft); color:var(--warn); border-radius:8px; padding:8px 11px; font-size:13px; margin-top:8px; }
+.sw { position:relative; width:44px; height:25px; flex:none; margin-top:2px; }
+.sw input { position:absolute; inset:0; opacity:0; cursor:pointer; margin:0; z-index:1; }
+.sw .tr { position:absolute; inset:0; background:var(--line); border-radius:13px; transition:.15s; }
+.sw .tr::after { content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#fff; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+.sw input:checked + .tr { background:var(--acc); } .sw input:checked + .tr::after { left:22px; }
+.sw input:focus-visible + .tr { outline:2px solid var(--acc); outline-offset:2px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:12px 20px; }
+.bar .in { max-width:940px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+.bar .msg { color:var(--mute); font-size:13.5px; flex:1; } .bar .msg.err { color:var(--bad); }
+button.primary { background:var(--acc); color:#fff; border:0; border-radius:10px; padding:11px 22px; font:inherit; font-weight:650; cursor:pointer; }
+button.primary:disabled { opacity:.5; cursor:default; }
+.wait { text-align:center; padding:48px 20px; }
+.pulse { width:14px; height:14px; border-radius:50%; background:var(--acc); margin:0 auto 14px; animation:p 1.4s ease-in-out infinite; }
+@keyframes p { 0%,100% { transform:scale(.7); opacity:.5; } 50% { transform:scale(1.15); opacity:1; } }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; }
+td.mono, .mono { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; color:var(--mute); }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+.filters button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:16px; padding:4px 12px; font:inherit; font-size:13px; cursor:pointer; }
+.filters button[aria-pressed=true] { background:var(--acc); border-color:var(--acc); color:#fff; }
+.filters input { max-width:240px; margin-left:auto; padding:6px 10px; }
+.facts { display:flex; flex-wrap:wrap; gap:22px; margin-bottom:6px; }
+.facts div span { display:block; font-size:12px; color:var(--mute); } .facts div b { font-size:19px; }
+.tl { display:grid; grid-template-columns:130px 1fr; gap:4px 10px; font-size:13px; align-items:center; }
+.tl .track { background:var(--bg); border-radius:4px; height:12px; position:relative; }
+.tl .seg { position:absolute; top:0; bottom:0; border-radius:4px; min-width:3px; }
+.pill { font-size:11.5px; padding:1px 8px; border-radius:10px; background:var(--ok-soft); color:var(--ok); font-weight:650; }
+.pill.run { background:var(--warn-soft); color:var(--warn); }
+.ms { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); } .ms:last-child { border:0; }
+select { font:inherit; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+.md h1,.md h2,.md h3 { margin:18px 0 6px; } .md h1 { font-size:22px; } .md h2 { font-size:18px; } .md h3 { font-size:15px; text-transform:none; letter-spacing:0; color:var(--ink); }
+.md p, .md ul { margin:0 0 10px; } .md table { margin:6px 0 14px; font-size:13.5px; } .md code { background:var(--bg); padding:1px 5px; border-radius:4px; font-size:13px; } .md pre { background:var(--bg); padding:10px 12px; border-radius:8px; overflow:auto; }
+.docs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.empty { color:var(--mute); padding:24px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title">Project kit</h1><div class="live"><span class="dot" id="dot"></span><span id="livetxt">connecting</span></div></header>
+  <div class="stepper" id="stepper"></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="main"></main>
+</div>
+<div class="bar" id="bar" hidden><div class="in"><div class="msg" id="barmsg"></div><button class="primary" id="submit">Submit</button></div></div>
+<script>
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "checked" || k === "value") el[k] = v; else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const DEFAULT_STEPS = [["setup", "Setup"], ["discovery", "Discovery"], ["planning", "Planning"], ["build", "Build"]];
+const steps = () => (S.state.steps && S.state.steps.length ? S.state.steps : DEFAULT_STEPS);
+const itemsLabel = () => (S.state.labels && S.state.labels.items) || "Milestones";
+const TABS = [["now", "Now"], ["decisions", "Decisions"], ["docs", "Docs"], ["team", "Team"]];
+const sigs = {};
+function changed(key, value) { const v = typeof value === "string" ? value : JSON.stringify(value); if (sigs[key] === v) return false; sigs[key] = v; return true; }
+let S = null, tab = localStorage.getItem("kit:tab") || "now", renderedRound = null, decisionFilter = "all", decisionSearch = "", teamRun = null, docName = null;
+
+async function api(path, opts) { const r = await fetch(path, opts); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
+
+async function poll() {
+  try {
+    S = await api("/api/state");
+    $("#dot").classList.remove("off"); $("#livetxt").textContent = "live, updated " + new Date().toLocaleTimeString();
+    render();
+  } catch (e) { $("#dot").classList.add("off"); $("#livetxt").textContent = "page cannot reach the kit: " + e.message; }
+}
+
+function render() {
+  $("#title").textContent = S.state.projectName ? S.state.projectName : "Project kit";
+  renderStepper(); renderTabs();
+  if (tab !== "now" || !S.current) $("#main").oninput = $("#main").onchange = null;   // the form's handlers must not outlive the form
+  if (tab === "now") renderNow(); else { $("#bar").hidden = true; renderedRound = null; if (tab === "decisions") renderDecisions(); if (tab === "docs") renderDocs(); if (tab === "team") renderTeam(); }
+  if (tab !== "now") sigs.now = null;
+}
+function renderStepper() {
+  if (!changed("stepper", [S.state.stage, steps()])) return;
+  const idx = Math.max(0, steps().findIndex((s) => s[0] === S.state.stage)); const finished = S.state.stage === "done";
+  $("#stepper").replaceChildren(...steps().map(([k, label], i) => h("div", { class: "step " + (finished || i < idx ? "done" : i === idx ? "now" : "") }, h("span", { class: "n" }, finished || i < idx ? "✓" : i + 1), label)));
+}
+function renderTabs() {
+  // The buttons are created once and updated in place, so a click is never lost to a rebuild.
+  const pending = S.rounds.filter((r) => !r.answered).length;
+  if (!$("#tabs").children.length) {
+    $("#tabs").replaceChildren(...TABS.map(([k, label]) => h("button", { role: "tab", "data-tab": k, onclick: () => { tab = k; localStorage.setItem("kit:tab", k); renderedRound = null; for (const key of ["now", "decisions", "docs", "team"]) delete sigs[key]; render(); } },
+      label, h("span", { class: "count", hidden: true }), h("span", { class: "mono extra" }))));
+  }
+  for (const btn of $("#tabs").children) {
+    const k = btn.dataset.tab; btn.setAttribute("aria-selected", String(tab === k));
+    const badge = btn.querySelector(".count"); badge.hidden = !(k === "now" && pending); badge.textContent = pending;
+    btn.querySelector(".extra").textContent = k === "decisions" ? " " + S.decisions.length : "";
+  }
+}
+
+// ---------------------------------------------------------------- Now
+function renderNow() {
+  const round = S.current;
+  if (!round) { $("#bar").hidden = true; renderedRound = null; return renderWaiting(); }
+  if (renderedRound === round.id) return;   // do not rebuild a form the person is filling in
+  renderedRound = round.id;
+  const draft = JSON.parse(localStorage.getItem("kit:draft:" + round.id) || "{}");
+  const isSetup = round.stage === "setup";
+  const main = $("#main");
+  const parts = [h("h2", null, round.title), h("p", { class: "sub" }, "Round " + round.id + " · " + (round.stage ?? S.state.stage))];
+  const rv = round.review;
+  if (rv) {
+    if (rv.summary) parts.push(h("div", { class: "card take" }, h("b", null, rv.title || "What I understood so far"), ...rv.summary.split("\n").filter(Boolean).map((t) => h("p", null, t))));
+    if (rv.ideas?.length) parts.push(h("h3", null, "Ideas"), h("div", { class: "grid" }, rv.ideas.map((x) => h("div", { class: "mini idea" }, h("b", null, x.title), h("span", null, x.detail || "")))));
+    if (rv.concerns?.length) parts.push(h("h3", null, "Concerns"), h("div", { class: "grid" }, rv.concerns.map((x) => h("div", { class: "mini concern" }, h("b", null, x.title), h("span", null, x.detail || "")))));
+    parts.push(h("h3", null, isSetup ? "What to set up" : "Your answers"));
+  }
+  let lastGroup = null;
+  round.questions.forEach((q, i) => {
+    if (q.group && q.group !== lastGroup) { parts.push(h("h3", null, q.group)); lastGroup = q.group; }
+    parts.push(questionCard(q, i, draft[q.id]));
+  });
+  parts.push(h("h3", null, "Anything else?"), h("textarea", { id: "notes", rows: 3, placeholder: "Notes, constraints, things I should know. Optional." }, ""));
+  main.replaceChildren(...parts);
+  $("#notes").value = draft.__notes || "";
+  const bar = $("#bar"); bar.hidden = false;
+  $("#submit").textContent = isSetup ? "Approve and apply" : "Send answers"; $("#submit").onclick = () => submit(round);
+  main.oninput = main.onchange = () => { saveDraft(round); updateBar(round); };
+  updateBar(round);
+}
+
+function questionCard(q, i, saved) {
+  const name = "q-" + q.id;
+  const head = (showTopic = true) => [showTopic && q.topic ? h("div", { class: "topic" }, q.topic) : null, h("div", { class: "text" }, q.text), q.why ? h("p", { class: "why" }, q.why) : null, q.idea ? h("div", { class: "idea" }, "Idea: " + q.idea) : null];
+  if (q.type === "approve") {
+    const on = saved?.value ?? (q.default !== false);
+    return h("div", { class: "card q", "data-q": q.id, "data-type": "approve" },
+      h("label", { class: "appr" }, h("span", { class: "sw" }, h("input", { type: "checkbox", name, checked: on }), h("span", { class: "tr" })),
+        h("span", { class: "body" }, h("span", { class: "t" }, q.text), h("div", { class: "w" }, q.detail || ""), q.why ? h("div", { class: "y" }, q.why) : null,
+          q.warn ? h("div", { class: "warnbox" }, q.warn) : null, q.files?.length ? h("div", { class: "chips" }, q.files.map((f) => h("span", { class: "chip" }, f))) : null)));
+  }
+  const box = h("div", { class: "card q", "data-q": q.id, "data-type": q.type }, ...head());
+  if (q.type === "text") box.append(h("textarea", { name, rows: 3, placeholder: q.placeholder || "Type your answer" }, ""));
+  else {
+    const multi = q.type === "multi";
+    q.options.forEach((o) => box.append(h("label", { class: "opt" },
+      h("input", { type: multi ? "checkbox" : "radio", name, value: o.label }),
+      h("span", null, h("span", { class: "l" }, o.label, o.recommended ? h("span", { class: "badge" }, "Recommended") : null), o.detail ? h("div", { class: "d" }, o.detail) : null))));
+    if (q.allowOther !== false) box.append(h("input", { type: "text", class: "other", name: name + "-other", placeholder: "Something else? Write it here" }));
+  }
+  setTimeout(() => restore(box, q, saved), 0);
+  return box;
+}
+function restore(box, q, saved) {
+  if (!saved) return;
+  if (q.type === "text") box.querySelector("textarea").value = saved.value || "";
+  else { const vals = [].concat(saved.value ?? []); box.querySelectorAll("input[name='q-" + q.id + "']").forEach((i) => { i.checked = vals.includes(i.value); }); const o = box.querySelector(".other"); if (o) o.value = saved.other || ""; }
+}
+function collect(round) {
+  const answers = {};
+  for (const q of round.questions) {
+    const box = document.querySelector("[data-q='" + q.id + "']"); if (!box) continue;
+    if (q.type === "approve") answers[q.id] = { value: box.querySelector("input").checked };
+    else if (q.type === "text") answers[q.id] = { value: box.querySelector("textarea").value };
+    else if (q.type === "single") { const c = box.querySelector("input[type=radio]:checked"); answers[q.id] = { value: c ? c.value : "", other: box.querySelector(".other")?.value || "" }; }
+    else answers[q.id] = { value: [...box.querySelectorAll("input[type=checkbox]:checked")].map((i) => i.value), other: box.querySelector(".other")?.value || "" };
+  }
+  return { answers, notes: $("#notes")?.value ?? "" };
+}
+function missing(round, data) {
+  return round.questions.filter((q) => {
+    if (q.type === "approve" || q.required === false) return false;
+    const a = data.answers[q.id]; const other = (a.other || "").trim();
+    if (q.type === "text") return !a.value.trim();
+    if (q.type === "single") return !a.value && !other;
+    return !a.value.length && !other;
+  });
+}
+function saveDraft(round) { const d = collect(round); const out = { ...d.answers, __notes: d.notes }; try { localStorage.setItem("kit:draft:" + round.id, JSON.stringify(out)); } catch {} }
+function updateBar(round) {
+  const m = missing(round, collect(round)); const msg = $("#barmsg"); msg.className = "msg";
+  msg.textContent = m.length ? m.length + " question" + (m.length > 1 ? "s" : "") + " still need an answer" : "Ready. Claude continues as soon as you send this.";
+  $("#submit").disabled = m.length > 0;
+}
+async function submit(round) {
+  const data = collect(round); $("#submit").disabled = true; $("#barmsg").textContent = "Sending...";
+  try {
+    await api("/api/rounds/" + round.id + "/answers", { method: "POST", headers: { "content-type": "application/json", "x-kit": "1" }, body: JSON.stringify(data) });
+    try { localStorage.removeItem("kit:draft:" + round.id); } catch {}
+    renderedRound = null; $("#bar").hidden = true; await poll();
+  } catch (e) { $("#barmsg").className = "msg err"; $("#barmsg").textContent = e.message; $("#submit").disabled = false; }
+}
+function renderWaiting() {
+  const stage = S.state.stage; const last = S.decisions.at(-1);
+  if (!changed("now", ["wait", stage, last?.id, S.milestones])) return;
+  const text = { setup: "Waiting for Claude to prepare the setup list.", discovery: "Claude is reading your answers and preparing the next questions. This takes a minute or two.", planning: "Claude is planning. Questions will appear here if the plan needs your decision.", build: "Build stage. Run /build [milestone] in Claude Code. Progress shows in the Team tab.", scan: "Claude is reading your repository. This takes a minute.", review: "Claude is preparing questions about your repository.", work: "Everything is set up. Give Claude a task with /do [task] in Claude Code. Each task and its agents show in the Team tab.", done: "All stages are complete." }[stage] || "Waiting for Claude.";
+  const ms = S.milestones || [];
+  const parts = [h("div", { class: "card wait" }, stage === "done" ? null : h("div", { class: "pulse" }), h("h2", null, stage === "done" ? "Done" : "Nothing needs you right now"), h("p", { class: "sub" }, text), last ? h("p", { class: "mono" }, "Last decision: " + last.topic + " → " + last.decision.slice(0, 80)) : null)];
+  if (ms.length) parts.push(h("h3", null, itemsLabel()), h("div", { class: "card" }, ms.map((m) => h("div", { class: "ms" }, h("span", { class: "pill " + (m.status === "done" ? "" : "run") }, m.status || "todo"), h("b", null, m.id), h("span", null, m.title)))));
+  $("#main").replaceChildren(...parts);
+}
+
+// ---------------------------------------------------------------- Decisions
+function renderDecisions(force) {
+  if (!changed("decisions", [S.decisions.length, decisionFilter, decisionSearch]) && !force) return;
+  const stages = ["all", ...new Set(S.decisions.map((d) => d.stage))];
+  const rows = S.decisions.filter((d) => (decisionFilter === "all" || d.stage === decisionFilter) && (!decisionSearch || (d.topic + " " + d.decision + " " + d.detail).toLowerCase().includes(decisionSearch.toLowerCase()))).reverse();
+  const keep = document.activeElement?.id === "dsearch";
+  $("#main").replaceChildren(
+    h("h2", null, "Decision log"), h("p", { class: "sub" }, "Every answer you gave and every decision Claude recorded. Stored in .project/decisions.jsonl and committed with the code."),
+    h("div", { class: "filters" }, stages.map((s) => h("button", { "aria-pressed": decisionFilter === s, onclick: () => { decisionFilter = s; renderDecisions(true); } }, s)), h("input", { id: "dsearch", type: "text", placeholder: "Search", value: decisionSearch, oninput: (e) => { decisionSearch = e.target.value; renderDecisions(true); } })),
+    rows.length ? h("div", { class: "card" }, h("table", null, h("thead", null, h("tr", null, ["ID", "When", "Stage", "Topic", "Decision"].map((t) => h("th", null, t)))), h("tbody", null, rows.map((d) => h("tr", null, h("td", { class: "mono" }, d.id), h("td", { class: "mono" }, new Date(d.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })), h("td", null, d.stage), h("td", null, d.topic), h("td", null, h("b", null, d.decision), d.source === "claude" ? h("span", { class: "mono" }, "  (recorded by Claude)") : null)))))) : h("div", { class: "empty" }, "No decisions yet."));
+  if (keep) { const i = $("#dsearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+
+// ---------------------------------------------------------------- Docs
+function md(text) {
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const out = []; let list = false, code = false, buf = [], rows = [];
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  const flushTable = () => {
+    if (!rows.length) return;
+    const head = cells(rows[0]); const body = rows.slice(/^[\s|:-]+$/.test(rows[1] || "") ? 2 : 1).map(cells);
+    out.push("<table><thead><tr>" + head.map((c) => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" + body.map((r) => "<tr>" + r.map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>");
+    rows = [];
+  };
+  const closeList = () => { if (list) { out.push("</ul>"); list = false; } };
+  for (const line of text.split("\n")) {
+    if (line.startsWith("```")) { if (code) { out.push("<pre>" + esc(buf.join("\n")) + "</pre>"); buf = []; code = false; } else { closeList(); code = true; } continue; }
+    if (code) { buf.push(line); continue; }
+    const hd = line.match(/^(#{1,3})\s+(.*)/); if (hd) { closeList(); out.push(`<h${hd[1].length}>${inline(hd[2])}</h${hd[1].length}>`); continue; }
+    const li = line.match(/^\s*[-*]\s+(.*)/) || line.match(/^\s*\d+\.\s+(.*)/); if (li) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + inline(li[1]) + "</li>"); continue; }
+    if (/^\s*\|/.test(line)) { closeList(); rows.push(line); continue; }
+    flushTable();
+    closeList(); if (line.trim()) out.push("<p>" + inline(line) + "</p>");
+  }
+  flushTable(); closeList(); return out.join("");
+}
+async function renderDocs() {
+  const docs = S.docs; if (!docs.length) return $("#main").replaceChildren(h("h2", null, "Docs"), h("div", { class: "empty" }, "No product documents yet. They appear after discovery (PRODUCT.md) and planning (PLAN.md)."));
+  docName = docs.includes(docName) ? docName : docs[0];
+  const { text } = await api("/api/docs/" + encodeURIComponent(docName));
+  if (!changed("docs", [docs, docName, text])) return;
+  const body = h("div", { class: "card md" }); body.innerHTML = md(text);
+  $("#main").replaceChildren(h("h2", null, "Docs"), h("div", { class: "docs filters" }, docs.map((d) => h("button", { "aria-pressed": d === docName, onclick: () => { docName = d; delete sigs.docs; renderDocs(); } }, d))), body);
+}
+
+// ---------------------------------------------------------------- Team
+const COLORS = { "product-strategist": "#d9488f", planner: "#8b5cf6", architect: "#6d5bd0", builder: "#1f9d6a", "test-runner": "#0e7490", reviewer: "#c2410c" };
+async function renderTeam() {
+  let t; try { t = await api("/api/team" + (teamRun ? "?run=" + encodeURIComponent(teamRun) : "")); } catch (e) { return $("#main").replaceChildren(h("div", { class: "empty" }, e.message)); }
+  const ms = S.milestones || [];
+  if (!changed("team", [t, teamRun, ms])) return;
+  const parts = [h("h2", null, S.state.labels && S.state.labels.items ? "Work" : "Build progress")];
+  if (ms.length) parts.push(h("h3", null, itemsLabel()), h("div", { class: "card" }, ms.map((m) => h("div", { class: "ms" }, h("span", { class: "pill " + (m.status === "done" ? "" : "run") }, m.status || "todo"), h("b", null, m.id), h("span", null, m.title)))));
+  const s = t.summary;
+  if (!s) { parts.push(h("div", { class: "empty" }, "No agent has run yet. Agents appear here as soon as a role starts.")); return $("#main").replaceChildren(...parts); }
+  teamRun = s.run;
+  parts.push(h("h3", null, "Agent runs"), h("div", { class: "filters" }, h("span", { class: "mono" }, "Run"), h("select", { onchange: (e) => { teamRun = e.target.value; delete sigs.team; renderTeam(); } }, t.runs.map((r) => h("option", { value: r, selected: r === s.run }, r)))),
+    h("div", { class: "card" }, h("div", { class: "facts" },
+      [["State", s.state], ["Total cost", "$" + s.totalCostUsd.toFixed(2)], ["Agent runs", s.agentRuns], ["Fix rounds", s.fixRounds], ["Role time", s.totalSeconds + " s"]].map(([k, v]) => h("div", null, h("span", null, k), h("b", null, v))))));
+  const rows = s.roles; const t0 = Math.min(...rows.map((r) => +new Date(r.startedAt || Date.now()))); const t1 = Math.max(...rows.map((r) => +new Date(r.endedAt || Date.now())), t0 + 1000);
+  parts.push(h("h3", null, "Timeline"), h("div", { class: "card tl" }, rows.flatMap((r, i) => {
+    const a = (+new Date(r.startedAt || t0) - t0) / (t1 - t0) * 100, w = Math.max(0.8, (+new Date(r.endedAt || Date.now()) - +new Date(r.startedAt || t0)) / (t1 - t0) * 100);
+    return [h("span", null, r.role + " #" + (i + 1)), h("span", { class: "track" }, h("span", { class: "seg", style: `left:${a}%;width:${w}%;background:${COLORS[r.role] || "#64748b"}` }))];
+  })));
+  parts.push(h("h3", null, "Runs"), h("div", { class: "card" }, h("table", null, h("thead", null, h("tr", null, ["#", "Role", "Model", "Turns", "Time", "Cost", "State"].map((x) => h("th", null, x)))), h("tbody", null, rows.map((r, i) => h("tr", null, h("td", { class: "mono" }, i + 1), h("td", null, r.role), h("td", { class: "mono" }, r.model || "-"), h("td", null, r.turns ?? "-"), h("td", null, r.seconds != null ? r.seconds + " s" : "-"), h("td", null, r.costUsd != null ? "$" + r.costUsd.toFixed(4) : "-"), h("td", null, h("span", { class: "pill " + (r.state === "done" ? "" : "run") }, r.state))))))));
+  parts.push(h("p", { class: "sub" }, "Costs are estimates from list prices. On a subscription your plan's limit is what you spend. Reports are saved in .team/" + s.run + "/reports/."));
+  $("#main").replaceChildren(...parts);
+}
+
+poll(); setInterval(poll, 2500);
+</script>
+</body>
+</html>

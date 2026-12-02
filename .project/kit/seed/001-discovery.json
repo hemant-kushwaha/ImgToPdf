@@ -1,0 +1,35 @@
+{
+  "title": "The idea, in your words",
+  "stage": "discovery",
+  "review": {
+    "summary": "These first questions are short on purpose. When you send them I read your answers, tell you what I understood, add ideas and concerns of my own, and come back with sharper questions. Expect three or four rounds.",
+    "ideas": [],
+    "concerns": []
+  },
+  "questions": [
+    { "id": "name", "topic": "Name", "type": "text", "text": "What is the working name of the product?", "why": "Only a label for the files and this page. You can change it later.", "placeholder": "For example: Taskboard" },
+    { "id": "idea", "topic": "The idea", "type": "text", "text": "Describe the product in two or three sentences, as you would tell a friend.", "why": "Everything else is built on this. Rough is fine." },
+    { "id": "who", "topic": "Users", "type": "text", "text": "Who is it for? Be as specific as you can: a role, a situation, a rough number.", "why": "A product for 'everyone' has no first feature. Naming a person gives me something to design for." },
+    { "id": "today", "topic": "Problem", "type": "text", "text": "What do those people do today instead, and what is annoying, slow or costly about it?", "why": "The size of that pain tells us how much of the product has to exist on day one." },
+    { "id": "where", "topic": "Platform", "type": "multi", "text": "Where will people use it?", "why": "Each extra surface is a second product to design and test.",
+      "options": [
+        { "label": "Web app that works on a phone", "detail": "One codebase, nothing to install. Fits your Next.js stack.", "recommended": true },
+        { "label": "Native mobile app", "detail": "Doubles the work and needs app store review." },
+        { "label": "Public API for other developers", "detail": "Needs keys, docs and versioning from the start." },
+        { "label": "Admin dashboard for me or my team", "detail": "Usually cheap to add once the data model exists." }
+      ] },
+    { "id": "audience", "topic": "Access", "type": "single", "text": "Who will be able to sign in?", "why": "Accounts bring passwords or login providers, privacy duties and abuse. Skipping them saves weeks.",
+      "options": [
+        { "label": "Only me", "detail": "No accounts at all. Fastest." },
+        { "label": "A small private group", "detail": "Simple invited accounts, no public sign-up.", "recommended": true },
+        { "label": "Anyone on the internet", "detail": "Public sign-up, email or social login, spam and privacy to handle." }
+      ] },
+    { "id": "size", "topic": "Size", "type": "single", "text": "How big should the first usable version be?", "why": "This sets how hard I push back on scope.",
+      "options": [
+        { "label": "A weekend prototype", "detail": "One or two screens, one flow, rough edges." },
+        { "label": "A usable v1 in 2 to 4 weeks", "detail": "The core flow done properly, nothing else.", "recommended": true },
+        { "label": "A full product in 2 to 3 months", "detail": "More flows, polish, and a real launch plan." }
+      ] },
+    { "id": "success", "topic": "Success", "type": "text", "text": "In three months, what would make you say it worked?", "why": "A number or a behaviour I can build toward, for example '10 people use it every week'." }
+  ]
+}
