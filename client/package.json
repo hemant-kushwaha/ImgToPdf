@@ -1,6 +1,9 @@
 {
   "name": "imagetopdf-client",
   "private": true,
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
