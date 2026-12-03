@@ -461,4 +461,75 @@ describe("ImageWorkspace", () => {
     pick(addInput(), [jpeg("a.jpg")]);
     expect(await screen.findByText(text.add.addMore)).toBeInTheDocument();
   });
+
+  it("shows the page count and keeps it in step with removals", async () => {
+    render(<ImageWorkspace />);
+    expect(
+      screen.queryByText(text.add.count(0, MAX_IMAGES)),
+    ).not.toBeInTheDocument();
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg"), jpeg("c.jpg")]);
+
+    expect(
+      await screen.findByText(text.add.count(3, MAX_IMAGES)),
+    ).toBeInTheDocument();
+    expect(text.add.count(3, MAX_IMAGES)).toBe("3 of 50 pages");
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove page 2" }));
+    expect(screen.getByText(text.add.count(2, MAX_IMAGES))).toBeInTheDocument();
+    expect(
+      screen.queryByText(text.add.count(3, MAX_IMAGES)),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows how it works with no images and hides it once an image is added", async () => {
+    render(<ImageWorkspace />);
+    expect(
+      screen.getByRole("heading", { name: text.home.stepsHeading }),
+    ).toBeInTheDocument();
+    for (const step of text.home.steps) {
+      expect(screen.getByText(step)).toBeInTheDocument();
+    }
+    expect(screen.getByText(text.add.cardHeading)).toBeInTheDocument();
+
+    pick(addInput(), [jpeg("a.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(1));
+
+    expect(
+      screen.queryByRole("heading", { name: text.home.stepsHeading }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(text.home.steps[0])).not.toBeInTheDocument();
+    expect(screen.queryByText(text.add.cardHeading)).not.toBeInTheDocument();
+  });
+
+  it("adds no img roles for its icons when there are no images", () => {
+    render(<ImageWorkspace />);
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
+  });
+
+  it("adds no img roles for its icons when images are present", async () => {
+    render(<ImageWorkspace />);
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(2));
+    await waitFor(() => expect(addInput()).not.toBeDisabled());
+
+    expect(screen.getAllByRole("img")).toHaveLength(
+      screen.getAllByAltText(/^Page \d+$/).length,
+    );
+  });
+
+  it("keeps the same file inputs mounted when the first image lands", async () => {
+    render(<ImageWorkspace />);
+    const add = addInput();
+    const camera = cameraInput();
+    add.focus();
+
+    pick(add, [jpeg("a.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(1));
+    await waitFor(() => expect(addInput()).not.toBeDisabled());
+
+    expect(addInput()).toBe(add);
+    expect(cameraInput()).toBe(camera);
+    expect(add).toBeInTheDocument();
+    expect(document.activeElement).toBe(add);
+  });
 });

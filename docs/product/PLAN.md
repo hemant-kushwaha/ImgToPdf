@@ -96,11 +96,12 @@ No HTTP API: the site makes no requests of its own except loading its files and 
 
 ## Screens
 
-1. Home (`/`), one column, mobile first:
-   - Empty: title, "Add images" and "Take photo" buttons, the line "Your photos never leave this device", short how-it-works.
-   - With images: thumbnail grid in page order; each card has page number, rotate, remove, move earlier, move later; press and hold to drag. Messages for rejected files and the 50 limit. "Add more" stays at the top.
-   - Settings panel: page size, orientation, margins, quality (segmented buttons).
-   - Create panel: file name field (pre-filled), Create button, progress, then success with final size and Download, or an error with a hint to try Small quality or fewer images.
+1. Home (`/`), mobile first. A top bar with the brand links to `/`. On phones it is one column in the order upload, status, grid, settings, create. From the `lg` breakpoint it is two columns:
+   - Empty: title and tagline, a large upload card (file icon, heading, "Add images", "Take photo", and the line "Your photos never leave this device" with a lock icon), then a three-step how-it-works list. There is no desktop drop onto the card (D-120).
+   - With images: a compact toolbar with "Add more", "Take photo" and the page count ("3 of 50 pages"); the how-it-works list is gone. Thumbnail grid in page order (2 columns on phones, 3 from `sm`, 4 from `md`, 3 inside the left column at `lg`); each card has a page-number chip, a drag handle with a grip hint, rotate, remove, move earlier and move later as icon buttons; press and hold to drag. Messages for rejected files and the 50 limit show in a bordered alert panel, and adding shows a thin progress bar.
+   - Settings panel (right column, sticky, own scroll at `lg`): page size, orientation, margins, quality as connected segmented controls. While "Fit to image" is chosen, Orientation is off and a short hint says why.
+   - Create panel (below settings in the same column): file name field (pre-filled) with a ".pdf" suffix, a full-width Create button, a progress bar while building, then a success card with the file name, final size and a prominent Download, or an error card with a hint to try Small quality or fewer images.
+   - Look: warm off-white paper, near-black ink, one deep teal accent, system fonts, light theme only, no gradients or decorative animation, motion off under `prefers-reduced-motion`.
 2. Privacy (`/privacy`): files stay on the device; only settings are saved; Umami Cloud counts visits and PDFs created, with no cookies and no file data.
 
 All text comes from `text/en.ts` (D-044).

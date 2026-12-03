@@ -1,0 +1,35 @@
+{
+  "title": "Approve the redesigned UI (M7)",
+  "stage": "build",
+  "review": {
+    "summary": "The M7 redesign is built on branch build/M7-ui-redesign and passes the check (461 tests in 28 files). The reviewer found no blockers. The dev server is running at http://localhost:3000 and shows the new UI. Please try the full flow there: add images, see the previews, reorder by dragging, rotate, change the settings, create the PDF and download it. Look at it once at a phone width (about 375 px, use the browser's device mode) and once at a desktop width (about 1280 px). Things to look at: the header shows the brand name and the page title also says ImageToPDF, one above the other; the upload card and the how-it-works steps; the card grid; the settings and Create column on wide screens. The tests cannot judge how it looks or how dragging feels on touch, so only you can approve it. M6 (the phone release check) waits on this approval."
+  },
+  "questions": [
+    {
+      "id": "approve-ui",
+      "topic": "UI approval",
+      "type": "single",
+      "text": "Do you approve the redesigned UI as the release UI?",
+      "why": "M7 is only done when you have seen the full flow at phone and desktop widths and approved it, so the M6 phone tests run on the final UI.",
+      "options": [
+        {
+          "label": "Approved",
+          "detail": "M7 is marked done. Merge the branch, then M6 part 2 can follow when you have phone results.",
+          "recommended": true
+        },
+        {
+          "label": "Needs changes",
+          "detail": "Describe what to change below. A fix round runs and you look again."
+        }
+      ]
+    },
+    {
+      "id": "ui-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the UI?",
+      "why": "Only read when you choose Needs changes. Be as specific as you can: which screen, which element, what you would like instead.",
+      "required": false
+    }
+  ]
+}

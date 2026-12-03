@@ -5,6 +5,13 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { PreparedImage, Rotation } from "@/lib/image/prepare";
 import { text } from "@/text/en";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CloseIcon,
+  GripIcon,
+  RotateIcon,
+} from "./Icons";
 
 type Props = {
   image: PreparedImage;
@@ -24,7 +31,7 @@ const ROTATE_CLASS: Record<Rotation, string> = {
 };
 
 const ACTION_BUTTON =
-  "flex h-11 min-w-11 flex-1 items-center justify-center rounded-md bg-white text-lg font-bold text-gray-900 shadow-sm ring-1 ring-gray-300 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-11 min-w-11 flex-1 items-center justify-center rounded-lg border border-line bg-sheet text-ink transition-colors hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sheet disabled:hover:text-ink";
 
 export function ImageCard({
   image,
@@ -52,14 +59,15 @@ export function ImageCard({
       : undefined,
     transition,
     zIndex: isDragging ? 10 : undefined,
-    opacity: isDragging ? 0.7 : undefined,
   };
 
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className="relative overflow-hidden rounded-lg border border-gray-300 bg-gray-50"
+      className={`relative overflow-hidden rounded-xl border border-line bg-sheet ${
+        isDragging ? "shadow-lift ring-2 ring-accent" : "shadow-sheet"
+      }`}
     >
       <div
         ref={setActivatorNodeRef}
@@ -67,7 +75,9 @@ export function ImageCard({
         {...listeners}
         aria-label={text.grid.dragPage(n)}
         style={{ touchAction: "manipulation" }}
-        className="relative cursor-grab select-none overflow-hidden"
+        className={`relative m-2 select-none overflow-hidden rounded-lg bg-paper ${
+          disabled ? "" : "cursor-grab"
+        }`}
       >
         <Image
           src={image.thumbUrl}
@@ -78,8 +88,11 @@ export function ImageCard({
           draggable={false}
           className={`aspect-square w-full object-contain ${ROTATE_CLASS[image.rotation]}`}
         />
-        <span className="absolute left-2 top-2 rounded-full bg-gray-900 px-2 py-0.5 text-sm font-semibold text-white">
+        <span className="absolute left-2 top-2 flex min-w-7 items-center justify-center rounded-full bg-ink px-2 py-0.5 text-sm font-semibold text-white">
           {n}
+        </span>
+        <span className="absolute bottom-2 right-2 flex size-7 items-center justify-center rounded-md bg-sheet/90 text-muted">
+          <GripIcon className="size-4" />
         </span>
       </div>
       <button
@@ -87,11 +100,11 @@ export function ImageCard({
         onClick={() => onRemove(image.id)}
         disabled={disabled}
         aria-label={text.grid.removePage(n)}
-        className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-white text-lg font-bold text-gray-900 shadow disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-sheet text-ink shadow-sheet transition-colors hover:bg-error-soft hover:text-error disabled:cursor-not-allowed disabled:opacity-40"
       >
-        ×
+        <CloseIcon className="size-5" />
       </button>
-      <div className="flex gap-2 p-2">
+      <div className="flex gap-2 px-2 pb-2">
         <button
           type="button"
           onClick={() => onMove(image.id, index - 1)}
@@ -99,7 +112,7 @@ export function ImageCard({
           aria-label={text.grid.moveEarlier(n)}
           className={ACTION_BUTTON}
         >
-          ←
+          <ArrowLeftIcon />
         </button>
         <button
           type="button"
@@ -108,7 +121,7 @@ export function ImageCard({
           aria-label={text.grid.moveLater(n)}
           className={ACTION_BUTTON}
         >
-          →
+          <ArrowRightIcon />
         </button>
         <button
           type="button"
@@ -117,7 +130,7 @@ export function ImageCard({
           aria-label={text.grid.rotatePage(n)}
           className={ACTION_BUTTON}
         >
-          ⟳
+          <RotateIcon />
         </button>
       </div>
     </li>

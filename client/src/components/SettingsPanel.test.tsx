@@ -282,6 +282,18 @@ describe("SettingsPanel inside ImageWorkspace", () => {
     }
   });
 
+  it("explains why Orientation is off only while Fit to image is chosen", async () => {
+    render(<ImageWorkspace />);
+    await addImages("a.jpg");
+    expect(screen.queryByText(text.settings.fitHint)).toBeNull();
+
+    tap(text.settings.pageSize.legend, "Fit to image");
+    expect(screen.getByText(text.settings.fitHint)).toBeInTheDocument();
+
+    tap(text.settings.pageSize.legend, "A4");
+    expect(screen.queryByText(text.settings.fitHint)).toBeNull();
+  });
+
   it("keeps the settings after a fresh render but not the file name", async () => {
     const first = render(<ImageWorkspace />);
     await addImages("a.jpg");

@@ -85,7 +85,7 @@ export function ImageGrid({
         items={images.map((image) => image.id)}
         strategy={rectSortingStrategy}
       >
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-3">
           {images.map((image, index) => (
             <ImageCard
               key={image.id}

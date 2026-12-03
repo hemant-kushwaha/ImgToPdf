@@ -22,4 +22,15 @@ describe("Home", () => {
     expect(screen.getByText(text.add.takePhoto)).toBeInTheDocument();
     expect(screen.getByText(text.add.privacy)).toBeInTheDocument();
   });
+
+  it("shows the how-it-works heading and all three steps on first load", () => {
+    render(<Home />);
+    expect(
+      screen.getByRole("heading", { name: text.home.stepsHeading }),
+    ).toBeInTheDocument();
+    expect(text.home.steps).toHaveLength(3);
+    for (const step of text.home.steps) {
+      expect(screen.getByText(step)).toBeInTheDocument();
+    }
+  });
 });
