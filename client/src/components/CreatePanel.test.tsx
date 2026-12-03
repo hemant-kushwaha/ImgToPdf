@@ -10,7 +10,9 @@ import type { PreparedImage } from "@/lib/image/prepare";
 import { prepareImage } from "@/lib/image/prepare";
 import { buildPdf } from "@/lib/pdf/build";
 import { DEFAULT_PDF_SETTINGS } from "@/lib/pdf/options";
+import type { CreateState } from "@/state/create";
 import { text } from "@/text/en";
+import { CreatePanel } from "./CreatePanel";
 import { ImageWorkspace } from "./ImageWorkspace";
 
 vi.mock("@/lib/image/prepare", () => ({
@@ -108,6 +110,61 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("CreatePanel progress bar", () => {
+  const image = preparedFor(jpeg("a.jpg"));
+
+  function renderPanel(state: CreateState) {
+    return render(
+      <CreatePanel
+        images={[image]}
+        state={state}
+        busy={false}
+        onCreate={vi.fn()}
+        onClear={vi.fn()}
+        onDownloaded={vi.fn()}
+      />,
+    );
+  }
+
+  it("shows no bar unless a build is running", () => {
+    renderPanel({ status: "idle" });
+    expect(screen.queryByTestId("create-progress")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("sets the bar width to the share of pages built", () => {
+    renderPanel({ status: "building", page: 1, total: 4 });
+    expect(screen.getByTestId("create-progress")).toHaveStyle({ width: "25%" });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Building page 1 of 4",
+    );
+  });
+
+  it("starts at 0% and reaches 100%", () => {
+    const { rerender } = renderPanel({ status: "building", page: 0, total: 3 });
+    expect(screen.getByTestId("create-progress")).toHaveStyle({ width: "0%" });
+
+    rerender(
+      <CreatePanel
+        images={[image]}
+        state={{ status: "building", page: 3, total: 3 }}
+        busy={false}
+        onCreate={vi.fn()}
+        onClear={vi.fn()}
+        onDownloaded={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("create-progress")).toHaveStyle({
+      width: "100%",
+    });
+  });
+
+  it("keeps the bar at 0% when the total is 0", () => {
+    renderPanel({ status: "building", page: 0, total: 0 });
+    expect(screen.getByTestId("create-progress")).toHaveStyle({ width: "0%" });
+  });
 });
 
 describe("CreatePanel inside ImageWorkspace", () => {

@@ -59,34 +59,44 @@ export function AddImages({ count, disabled, onFiles }: Props) {
     </label>
   );
 
-  if (hasImages) {
-    return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-sheet p-3 shadow-sheet sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {addButton}
-          {cameraButton}
-        </div>
-        <p className="text-base font-semibold text-muted">
-          {text.add.count(count, MAX_IMAGES)}
-        </p>
-      </div>
-    );
-  }
-
+  // One stable tree: the inputs and buttons keep their place whether the card
+  // or the compact toolbar is showing, so focus survives the first image.
   return (
-    <div className="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-line-strong bg-sheet px-5 py-10 text-center shadow-sheet sm:py-14">
-      <span className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
-        <FileIcon className="size-8" />
-      </span>
-      <h2 className="text-2xl font-bold text-ink">{text.add.cardHeading}</h2>
-      <div className="flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+    <div
+      className={
+        hasImages
+          ? "flex flex-col gap-3 rounded-2xl border border-line bg-sheet p-3 shadow-sheet sm:flex-row sm:items-center sm:justify-between"
+          : "flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-line-strong bg-sheet px-5 py-10 text-center shadow-sheet sm:py-14"
+      }
+    >
+      {hasImages ? null : (
+        <span className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <FileIcon className="size-8" />
+        </span>
+      )}
+      {hasImages ? null : (
+        <h2 className="text-2xl font-bold text-ink">{text.add.cardHeading}</h2>
+      )}
+      <div
+        className={
+          hasImages
+            ? "flex flex-col gap-3 sm:flex-row"
+            : "flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center"
+        }
+      >
         {addButton}
         {cameraButton}
       </div>
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <LockIcon className="size-4" />
-        <span>{text.add.privacy}</span>
-      </p>
+      {hasImages ? (
+        <p className="text-base font-semibold text-muted">
+          {text.add.count(count, MAX_IMAGES)}
+        </p>
+      ) : (
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <LockIcon className="size-4" />
+          <span>{text.add.privacy}</span>
+        </p>
+      )}
     </div>
   );
 }

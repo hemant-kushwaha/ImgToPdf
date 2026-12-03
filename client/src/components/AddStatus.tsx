@@ -28,11 +28,14 @@ export function AddStatus({ adding, messages }: Props) {
 
   return (
     <div
-      className={`flex flex-col gap-2 ${
-        adding || messages.length > 0 ? "" : "-my-2"
-      }`}
+      className={
+        adding || messages.length > 0 ? "flex flex-col gap-2" : "contents"
+      }
     >
-      <div role="status" className="text-sm font-medium text-muted">
+      <div
+        role="status"
+        className={adding ? "text-sm font-medium text-muted" : "sr-only"}
+      >
         {adding
           ? text.add.adding(
               Math.min(adding.done + 1, adding.total),
@@ -46,6 +49,7 @@ export function AddStatus({ adding, messages }: Props) {
           className="h-1.5 w-full overflow-hidden rounded-full bg-line"
         >
           <div
+            data-testid="add-progress"
             className="h-full rounded-full bg-accent transition-[width]"
             style={{ width: `${percent}%` }}
           />

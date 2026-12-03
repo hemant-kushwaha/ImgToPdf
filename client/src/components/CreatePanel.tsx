@@ -66,25 +66,28 @@ export function CreatePanel({
       >
         {text.create.createButton}
       </button>
-      <div
-        role="status"
-        className={`text-sm font-medium text-muted ${building ? "" : "-mt-4"}`}
-      >
-        {state.status === "building"
-          ? text.create.building(Math.max(1, state.page), state.total)
-          : null}
-      </div>
-      {building ? (
+      <div className={building ? "flex flex-col gap-2" : "contents"}>
         <div
-          aria-hidden="true"
-          className="-mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line"
+          role="status"
+          className={building ? "text-sm font-medium text-muted" : "sr-only"}
         >
-          <div
-            className="h-full rounded-full bg-accent transition-[width]"
-            style={{ width: `${percent}%` }}
-          />
+          {state.status === "building"
+            ? text.create.building(Math.max(1, state.page), state.total)
+            : null}
         </div>
-      ) : null}
+        {building ? (
+          <div
+            aria-hidden="true"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-line"
+          >
+            <div
+              data-testid="create-progress"
+              className="h-full rounded-full bg-accent transition-[width]"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+        ) : null}
+      </div>
       {state.status === "ready" ? (
         <div className="flex flex-col gap-3 rounded-xl border border-success/30 bg-success-soft p-4">
           <div className="flex items-start gap-3">
@@ -107,7 +110,7 @@ export function CreatePanel({
             href={state.result.url}
             download={state.result.fileName}
             onClick={onDownloaded}
-            className="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-success px-5 py-3 text-lg font-bold text-white transition-colors hover:brightness-110"
+            className="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-success px-5 py-3 text-lg font-bold text-white transition-colors hover:bg-success-strong"
           >
             {text.create.download}
           </a>

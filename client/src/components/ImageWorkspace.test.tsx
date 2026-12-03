@@ -505,4 +505,31 @@ describe("ImageWorkspace", () => {
     render(<ImageWorkspace />);
     expect(screen.queryAllByRole("img")).toHaveLength(0);
   });
+
+  it("adds no img roles for its icons when images are present", async () => {
+    render(<ImageWorkspace />);
+    pick(addInput(), [jpeg("a.jpg"), jpeg("b.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(2));
+    await waitFor(() => expect(addInput()).not.toBeDisabled());
+
+    expect(screen.getAllByRole("img")).toHaveLength(
+      screen.getAllByAltText(/^Page \d+$/).length,
+    );
+  });
+
+  it("keeps the same file inputs mounted when the first image lands", async () => {
+    render(<ImageWorkspace />);
+    const add = addInput();
+    const camera = cameraInput();
+    add.focus();
+
+    pick(add, [jpeg("a.jpg")]);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(1));
+    await waitFor(() => expect(addInput()).not.toBeDisabled());
+
+    expect(addInput()).toBe(add);
+    expect(cameraInput()).toBe(camera);
+    expect(add).toBeInTheDocument();
+    expect(document.activeElement).toBe(add);
+  });
 });
