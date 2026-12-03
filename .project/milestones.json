@@ -63,8 +63,19 @@
     "goal": "Run the release gate (D-050) and the quality check (D-052) on the live site: 50 phone photos into one PDF on a real iPhone and a low-end Android phone at High, Medium and Small, plus a sideways photo, a transparent PNG and a HEIC from the Files app. Tune the quality presets, the working size or MAX_IMAGES if a phone crashes or a PDF is unreadable or too large, and record the results in docs/product/RELEASE.md.",
     "done_when": "docs/product/RELEASE.md lists each device, quality level, PDF size and pass or fail; every row passes, with MAX_IMAGES lowered if that was needed; npm run check passes after any tuning.",
     "depends_on": [
-      "M5"
+      "M5",
+      "M7"
     ],
     "status": "doing"
+  },
+  {
+    "id": "M7",
+    "title": "UI redesign before the release check",
+    "goal": "Review the current UI, propose improvements, then implement a modern, polished, premium-quality interface without breaking existing behaviour: better layout, typography, spacing and colours; an attractive image upload area; clear image preview cards and grid; intuitive drag-and-drop reordering and rotation controls; a polished PDF build and download experience; fully responsive desktop and mobile layouts. No generic AI-looking design, no unnecessary animation, no clutter. Stays within the v1 scope in PRODUCT.md: static site, no new services, files stay on the device.",
+    "done_when": "npm run check passes with all existing tests still green and tests updated for any changed markup; in npm run dev the full flow (add, preview, reorder, rotate, settings, build, download) works at phone and desktop widths; the owner has seen the redesigned UI and approved it, so the M6 phone tests run on the release UI.",
+    "depends_on": [
+      "M5"
+    ],
+    "status": "todo"
   }
 ]
