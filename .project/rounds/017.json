@@ -1,0 +1,14 @@
+{
+  "title": "One question before the M7 plan: drag files onto the upload card",
+  "stage": "build",
+  "questions": [
+    {
+      "id": "desktop-drop",
+      "topic": "Drag files onto the upload card",
+      "type": "text",
+      "text": "Should the desktop upload card also accept files dragged onto it from the computer? Answer yes or no. The plan leaves it out by default.",
+      "why": "It is a new way to add files, and D-052 sends new ideas to Later. If yes, the upload card gets drop handling through the same add-files path, plus tests for drop, file type and the image limit.",
+      "required": true
+    }
+  ]
+}

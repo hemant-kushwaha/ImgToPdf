@@ -1,0 +1,39 @@
+{
+  "title": "Build plan for M7: UI redesign before the release check",
+  "stage": "build",
+  "review": {
+    "summary": "PLAN: M7 UI redesign before the release check. A warm off-white paper look with near-black text and one deep accent colour, a system font stack (no web font), a light theme only, no gradients and no decorative animation (motion is only hover, focus and drag, and it is off under reduced motion). CONTRACT: none, there is no HTTP API. Hooks and modules (useImageList, useCreatePdf, useSettings, imagesReducer, buildPdf) are untouched. The only prop change: AddImages takes `count: number` instead of `hasImages: boolean`. STEPS: 1) new strings in text/en.ts (how-it-works steps, upload card heading, page count 'n of 50', the Fit to image hint, the '.pdf' suffix); existing strings stay. 2) globals.css design tokens: colours, shadows, radii, one focus ring, reduced-motion rule. 3) Icons.tsx: small inline SVG icons, hidden from screen readers, no icon package. 4) SiteHeader.tsx: top bar with a brand mark linking home, used on every page. 5) layout.tsx and page.tsx: header, paper background, a stronger hero, and a wider container. 6) HowItWorks.tsx: three numbered steps, shown only when no images are added. 7) AddImages.tsx: a large upload card when empty (icon, heading, 'Add images', 'Take photo', privacy line with a lock); a compact toolbar with the page count once images exist. Dragging files onto the card is NOT included, as you answered no. 8) AddStatus.tsx: a thin progress bar under 'Adding n of m', and errors in a bordered alert panel. 9) ImageCard.tsx and ImageGrid.tsx: a white sheet card with a hairline border, a square thumbnail, a page-number chip, a round remove button, icon buttons for earlier, later and rotate (still exactly four buttons with the same labels), a grip hint on the drag handle, a lifted look while dragging, and the grab cursor only when dragging is enabled. Grid: 2 columns on phones, 3 from small, 4 from medium, 3 in the left column on wide screens. 10) SettingsPanel.tsx: a card with joined segmented controls, and a hint under Orientation explaining why it is off when Fit to image is chosen. 11) CreatePanel.tsx: a card with the file name and a fixed '.pdf' suffix, a full-width Create button, a progress bar while building, a success card with a check icon, the file name, the size and a prominent Download link, and an error card. 12) ImageWorkspace.tsx: one column on phones (upload, status, grid, settings, create); two columns from wide screens up, with settings and Create in a sticky right column that scrolls on its own so Create stays reachable on short laptops. 13) Footer.tsx and privacy/page.tsx restyled to match, with the same text. 14) Tests: new cases for how-it-works, the page count, the grab cursor, the Fit to image hint, the file name on the success card, and a new SiteHeader test. Every existing test stays green and none is weakened. 15) PLAN.md Screens section updated. DEPENDENCIES: none, no icon library and no web font. RISKS: existing tests depend on the markup (four buttons per card, icons must never be img elements, button text must equal its label, the '.pdf' suffix stays outside the label), so the builder must keep that structure. The tests cannot judge how it looks or how dragging feels on a touch screen. M7 is only done after you try the full flow in npm run dev at phone and desktop widths and approve it. Assumptions to record: system fonts, light theme only, square thumbnails, no sticky Create bar on phones."
+  },
+  "questions": [
+    {
+      "id": "build-this-plan",
+      "topic": "Gate",
+      "type": "single",
+      "text": "Build this plan?",
+      "why": "Nothing is written until you choose Go. No packages are installed.",
+      "options": [
+        {
+          "label": "Go",
+          "detail": "The builder restyles the app and adds the tests. You review it in npm run dev afterwards.",
+          "recommended": true
+        },
+        {
+          "label": "Change the plan",
+          "detail": "Describe the change below and the architect plans again."
+        },
+        {
+          "label": "Stop",
+          "detail": "End this run. The branch build/M7-ui-redesign stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "plan-changes",
+      "topic": "Changes",
+      "type": "text",
+      "text": "What should change in the plan?",
+      "why": "Only read when you choose Change the plan.",
+      "required": false
+    }
+  ]
+}
