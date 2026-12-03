@@ -1,0 +1,38 @@
+{
+  "title": "Measured results from the real phones (M6 part 2)",
+  "stage": "build",
+  "questions": [
+    {
+      "id": "device-a",
+      "topic": "Device A (iPhone)",
+      "type": "text",
+      "text": "For Device A: model, OS version, browser and version, RAM, test URL, deployed commit SHA, date and tester.",
+      "why": "RELEASE.md records these for every result. The site is not deployed yet according to D-104, so say so here if that is still true.",
+      "required": true
+    },
+    {
+      "id": "device-b",
+      "topic": "Device B (low-end Android)",
+      "type": "text",
+      "text": "For Device B: model, OS version, browser and version, RAM, test URL, deployed commit SHA, date and tester.",
+      "why": "The weakest phone decides the limits, so its memory and browser must be on record.",
+      "required": true
+    },
+    {
+      "id": "rows-a",
+      "topic": "Results R1-R10 on Device A",
+      "type": "text",
+      "text": "For each row R1-R10 on Device A: quality, number of images, add time, build time, PDF size, opened (yes/no), pages in order (yes/no), readable (yes/no), crash or reload (yes/no), pass or fail, and notes.",
+      "why": "No tuning step can be built without measured numbers. M6 cannot be marked done without them (D-105, D-111).",
+      "required": true
+    },
+    {
+      "id": "rows-b",
+      "topic": "Results R1-R10 on Device B",
+      "type": "text",
+      "text": "For each row R1-R10 on Device B: quality, number of images, add time, build time, PDF size, opened (yes/no), pages in order (yes/no), readable (yes/no), crash or reload (yes/no), pass or fail, and notes.",
+      "why": "A Medium build over 90 seconds on Device B is flagged, not failed (D-110). Any crash starts the tuning ladder in D-111.",
+      "required": true
+    }
+  ]
+}

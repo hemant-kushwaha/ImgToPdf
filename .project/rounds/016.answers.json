@@ -1,0 +1,19 @@
+{
+  "round": "016",
+  "submittedAt": "2026-12-03T05:57:31.282Z",
+  "answers": {
+    "device-a": {
+      "value": "Not tested yet. I will provide the device model, OS, browser version, RAM and other details after deployment and testing."
+    },
+    "device-b": {
+      "value": "Not tested yet. I will provide the device model, OS, browser version, RAM and other details after deployment and testing."
+    },
+    "rows-a": {
+      "value": "Pending deployment and real-device testing. I will provide all measured results."
+    },
+    "rows-b": {
+      "value": "Pending deployment and real-device testing. I will provide all measured results."
+    }
+  },
+  "notes": "The current UI looks too basic, and I want a significant visual improvement before the final release.\n\nI want a modern, polished, premium-quality interface with:\n- Better layout, typography, spacing and colors.\n- Attractive image upload experience.\n- Beautiful image preview cards and grid.\n- Intuitive drag-and-drop reordering and rotation controls.\n- Polished PDF generation and download experience.\n- Fully responsive desktop and mobile layouts.\n\nAvoid generic AI-generated designs, unnecessary animations and clutter.\n\nFirst review the existing UI, propose improvements, and implement them without breaking existing functionality.\n\n**Important:** Complete the UI improvements before real-device release testing so that the final tests cover the actual release UI."
+}
