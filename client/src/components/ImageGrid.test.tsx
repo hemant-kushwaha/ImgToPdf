@@ -113,6 +113,22 @@ describe("ImageGrid", () => {
     expect(onRemove).not.toHaveBeenCalled();
   });
 
+  it("shows the grab cursor on the drag handle only while enabled", () => {
+    const { unmount } = render(
+      <ImageGrid
+        images={[image("a")]}
+        onRemove={vi.fn()}
+        onMove={vi.fn()}
+        onRotate={vi.fn()}
+      />,
+    );
+    expect(button("Drag page 1")).toHaveClass("cursor-grab");
+    unmount();
+
+    setup([image("a")], true);
+    expect(button("Drag page 1")).not.toHaveClass("cursor-grab");
+  });
+
   it("gives each drag handle its page label", () => {
     setup();
     for (const n of [1, 2, 3]) {

@@ -1,6 +1,7 @@
 import type { AddMessage, ImageListState } from "@/state/images";
 import { MAX_IMAGES } from "@/state/images";
 import { text } from "@/text/en";
+import { AlertIcon } from "./Icons";
 
 function messageText(message: AddMessage): string {
   switch (message.kind) {
@@ -21,9 +22,17 @@ type Props = {
 };
 
 export function AddStatus({ adding, messages }: Props) {
+  const percent = adding
+    ? Math.round((Math.min(adding.done, adding.total) / adding.total) * 100)
+    : 0;
+
   return (
-    <div className="flex flex-col gap-2">
-      <div role="status" className="text-sm text-gray-700">
+    <div
+      className={`flex flex-col gap-2 ${
+        adding || messages.length > 0 ? "" : "-my-2"
+      }`}
+    >
+      <div role="status" className="text-sm font-medium text-muted">
         {adding
           ? text.add.adding(
               Math.min(adding.done + 1, adding.total),
@@ -31,12 +40,29 @@ export function AddStatus({ adding, messages }: Props) {
             )
           : null}
       </div>
+      {adding ? (
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-line"
+        >
+          <div
+            className="h-full rounded-full bg-accent transition-[width]"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      ) : null}
       {messages.length > 0 ? (
-        <ul role="alert" className="flex flex-col gap-1 text-sm text-red-800">
-          {messages.map((message, index) => (
-            <li key={index}>{messageText(message)}</li>
-          ))}
-        </ul>
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border border-error/30 bg-error-soft p-4 text-error"
+        >
+          <AlertIcon className="mt-0.5 size-5" />
+          <ul className="flex flex-col gap-1 text-sm">
+            {messages.map((message, index) => (
+              <li key={index}>{messageText(message)}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );

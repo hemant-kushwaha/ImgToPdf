@@ -8,20 +8,22 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-        {text.privacy.title}
-      </h1>
-      <p className="text-base text-gray-700">{text.privacy.filesStay}</p>
-      <p className="text-base text-gray-700">{text.privacy.settingsSaved}</p>
-      <p className="text-base text-gray-700">{text.privacy.analytics}</p>
-      <p className="text-base text-gray-700">{text.privacy.noAccounts}</p>
-      <Link
-        href="/"
-        className="inline-flex min-h-12 items-center text-base text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-      >
-        {text.privacy.backLink}
-      </Link>
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex max-w-2xl flex-col gap-4 rounded-2xl border border-line bg-sheet p-6 shadow-sheet sm:p-8">
+        <h1 className="text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+          {text.privacy.title}
+        </h1>
+        <p className="text-base text-muted">{text.privacy.filesStay}</p>
+        <p className="text-base text-muted">{text.privacy.settingsSaved}</p>
+        <p className="text-base text-muted">{text.privacy.analytics}</p>
+        <p className="text-base text-muted">{text.privacy.noAccounts}</p>
+        <Link
+          href="/"
+          className="inline-flex min-h-12 items-center text-base font-semibold text-accent underline"
+        >
+          {text.privacy.backLink}
+        </Link>
+      </div>
     </main>
   );
 }

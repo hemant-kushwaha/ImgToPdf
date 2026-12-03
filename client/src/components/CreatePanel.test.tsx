@@ -223,6 +223,30 @@ describe("CreatePanel inside ImageWorkspace", () => {
       name: text.create.download,
     });
     expect(link).toHaveAttribute("download", "My trip.pdf");
+    expect(screen.getByText("My trip.pdf")).toBeInTheDocument();
+  });
+
+  it("shows the cleaned file name in the success card", async () => {
+    mockBuild.mockResolvedValue(new Blob(["pdf"]));
+    render(<ImageWorkspace />);
+    await addImages("a.jpg");
+
+    fireEvent.click(createButton());
+    await screen.findByRole("link", { name: text.create.download });
+
+    expect(screen.getByText("document-2026-12-02.pdf")).toBeInTheDocument();
+  });
+
+  it("finds the file name input by its label and shows the .pdf suffix outside the label", async () => {
+    render(<ImageWorkspace />);
+    await addImages("a.jpg");
+
+    const input = screen.getByLabelText(text.create.fileNameLabel);
+    expect(input).toBe(nameInput());
+    expect(input).toHaveValue("document-2026-12-02");
+    const suffix = screen.getByText(text.create.fileNameSuffix);
+    expect(suffix).toBeInTheDocument();
+    expect(suffix.closest("label")).toBeNull();
   });
 
   it("shows the error and hint on failure and Create works again", async () => {
