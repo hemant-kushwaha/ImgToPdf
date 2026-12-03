@@ -51,6 +51,10 @@ The phone tests must run on the commit that has the final UI (`479b849` or later
 6. If the build fails with a Node version error, add the environment variable `NODE_VERSION` with the value `22.22.2` under **Settings**, **Environment variables**, **Production**, then redeploy.
 7. Click **Save and Deploy**. When it finishes you get an address like `https://<project-name>.pages.dev`.
 
+### If your project runs `npx wrangler deploy`
+
+Cloudflare may create the project as a Worker (Workers Builds) instead of a Pages project. Its deploy command is then `npx wrangler deploy`. The repo has a `wrangler.jsonc` at the root that points wrangler at `client/out`, so that deploy works. Keep the build command as `npm ci --prefix client && npm run build`. Without the file, the deploy fails with "Could not detect a directory containing static files".
+
 ## 4. Environment variables
 
 There is one variable, and it is optional.
